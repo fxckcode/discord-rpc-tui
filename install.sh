@@ -28,21 +28,43 @@ fi
 cd "$SCRIPT_DIR"
 
 # Create wrapper (points to INSTALL_DIR — survives deleting the clone)
-cat > "$BIN_DIR/rpc-tui" << WRAPPER
-#!/usr/bin/env bash
-set -euo pipefail
-if [ -d "${HOME}/.hermes/node/bin" ]; then
-  export PATH="${HOME}/.hermes/node/bin:\${PATH}"
-fi
+printf '#!/usr/bin/env bash\nset -euo pipefail\nINSTALL_DIR=%q\nINSTALL_NODE=%q\n' "$INSTALL_DIR" "$NODE_BIN" > "$BIN_DIR/rpc-tui"
+cat >> "$BIN_DIR/rpc-tui" << 'WRAPPER'
 cd "$INSTALL_DIR"
-if [ -x "$NODE_BIN" ]; then
-  exec "$NODE_BIN" dist/index.js "\$@"
+if [ -x "$INSTALL_NODE" ]; then
+  exec "$INSTALL_NODE" dist/index.js "$@"
 fi
-# A version manager may remove the Node version used at install time.
-if [ -s "\${NVM_DIR:-\$HOME/.nvm}/nvm.sh" ]; then
-  source "\${NVM_DIR:-\$HOME/.nvm}/nvm.sh"
+# Version-manager initialization is optional, not a prerequisite for PATH nodes.
+export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+if [ -s "$NVM_DIR/nvm.sh" ]; then
+  source "$NVM_DIR/nvm.sh" >/dev/null 2>&1 || true
+  if declare -F nvm >/dev/null; then
+    nvm use --silent default >/dev/null 2>&1 || true
+  fi
 fi
-exec node dist/index.js "\$@"
+# A deleted default alias must not strand other supported installed versions.
+runtime_node=""
+best_major=0 best_minor=0 best_patch=0
+for candidate in "$NVM_DIR"/versions/node/v*/bin/node; do
+  [ -x "$candidate" ] || continue
+  version="${candidate%/bin/node}"
+  version="${version##*/}"
+  if [[ "$version" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+    major="${BASH_REMATCH[1]}" minor="${BASH_REMATCH[2]}" patch="${BASH_REMATCH[3]}"
+    if (( major >= 22 && (major > best_major || (major == best_major && minor > best_minor) || (major == best_major && minor == best_minor && patch > best_patch)) )); then
+      runtime_node="$candidate"
+      best_major="$major" best_minor="$minor" best_patch="$patch"
+    fi
+  fi
+done
+if [ -z "$runtime_node" ]; then
+  runtime_node="$(command -v node || true)"
+fi
+if [ -z "$runtime_node" ]; then
+  echo 'RPCraft requires Node.js 22+. Install Node and rerun install.sh.' >&2
+  exit 127
+fi
+exec "$runtime_node" dist/index.js "$@"
 WRAPPER
 chmod +x "$BIN_DIR/rpc-tui"
 echo "Binary installed to: $BIN_DIR/rpc-tui"
