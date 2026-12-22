@@ -1,42 +1,35 @@
 #!/usr/bin/env node
 
-import { render } from 'ink';
-import React from 'react';
-import { execSync } from 'child_process';
-import { App } from './app.js';
 import type { ActivityConfig } from './types/index.js';
-import { ConfigManager } from './core/config-manager.js';
-import { RPCManager } from './core/rpc-manager.js';
-import { DiscordDetector } from './core/discord-detector.js';
-import { isRawModeSupported } from './core/raw-mode.js';
-import { startDiscordRpcMcpServer } from './mcp/mcp-server.js';
+import { CLI_USAGE, parseCliArgs } from './core/cli-args.js';
 
-// CLI argument parsing
-const args = process.argv.slice(2);
-const isSetActivity = args[0] === 'set-activity';
-const isMcpMode = args.includes('mcp');
-const isSseMode = args.includes('--sse');
-const portIndex = args.indexOf('--port');
-const ssePort = portIndex !== -1 ? parseInt(args[portIndex + 1], 10) : 3100;
+const command = parseCliArgs(process.argv.slice(2));
+if (command.mode === 'help') {
+  console.log(CLI_USAGE);
+  process.exit(0);
+}
+if (command.mode === 'error') {
+  console.error(`[rpc-tui] ${command.message}\n${CLI_USAGE}`);
+  process.exit(1);
+}
 
-if (isSetActivity) {
-  const configManager = new ConfigManager();
+// Load the runtime only after argument validation; help and errors must not
+// read configuration, connect to Discord, or start a service.
+const { ConfigManager } = await import('./core/config-manager.js');
 
-  let activityArg = args.slice(1).join(' ');
+if (command.mode === 'set-activity') {
+  const activityArg = command.activityJson;
   let activity: ActivityConfig;
-
-  if (!activityArg) {
-    console.error('[rpc-tui] Usage: rpc-tui set-activity \'{"state": "...", "details": "..."}\'');
-    process.exit(1);
-  }
 
   try {
     activity = JSON.parse(activityArg);
   } catch {
-    console.error('[rpc-tui] Invalid JSON for activity config');
+    console.error(`[rpc-tui] Invalid JSON for activity config\n${CLI_USAGE}`);
     process.exit(1);
   }
 
+  const configManager = new ConfigManager();
+  const { execSync } = await import('node:child_process');
   try {
     // Load config, update first profile, save
     const config = await configManager.load();
@@ -72,7 +65,11 @@ if (isSetActivity) {
   }
 }
 
-if (isMcpMode) {
+const { RPCManager } = await import('./core/rpc-manager.js');
+const { DiscordDetector } = await import('./core/discord-detector.js');
+
+if (command.mode === 'mcp') {
+  const { startDiscordRpcMcpServer } = await import('./mcp/mcp-server.js');
   // ── MCP Server mode ──
   const configManager = new ConfigManager();
   const rpcManager = new RPCManager();
@@ -111,7 +108,7 @@ if (isMcpMode) {
       rpcManager,
       configManager,
       discordDetector,
-      { mode: isSseMode ? 'sse' : 'stdio', port: ssePort },
+      { mode: command.sse ? 'sse' : 'stdio', port: command.port },
     );
   } catch (err) {
     console.error(`[discord-rpc-mcp] Fatal error: ${(err as Error).message}`);
@@ -123,8 +120,12 @@ if (isMcpMode) {
   const rpcManager = new RPCManager();
   const discordDetector = new DiscordDetector();
 
+  const { isRawModeSupported } = await import('./core/raw-mode.js');
   if (isRawModeSupported()) {
     // TUI mode
+    const { render } = await import('ink');
+    const { default: React } = await import('react');
+    const { App } = await import('./app.js');
     const { waitUntilExit } = render(
       React.createElement(App, {
         configManager,
