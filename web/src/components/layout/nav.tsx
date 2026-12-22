@@ -49,6 +49,10 @@ export function Nav() {
       </nav>
       {isMobileOpen && (
         <div id="mobile-navigation" className="site-nav__mobile">
+          <Link href="/#get-started" onClick={() => setIsMobileOpen(false)}>
+            {site.install}
+            <ArrowUpRight size={14} aria-hidden="true" />
+          </Link>
           {site.navigation.map((link) => (
             <Link
               key={link.href}
