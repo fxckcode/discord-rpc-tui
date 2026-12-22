@@ -1,5 +1,10 @@
 @reference '../../app/globals.css';
 
+/* Keep anchor targets visible below the sticky 80px navigation. */
+#main-content {
+  @apply scroll-mt-24;
+}
+
 .site-header {
   @apply sticky top-0 z-50 border-b border-hairline bg-canvas/95 backdrop-blur-md;
 }
