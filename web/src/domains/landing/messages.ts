@@ -57,11 +57,11 @@ export const landingMessages = {
       "Bring a terminal, Node.js 22+, pnpm, and the Discord desktop app. Start with the source. Keep control of your config.",
     terminal: "Install from source · Bash",
     command:
-      "git clone https://github.com/fxckcode/discord-rpc-tui.git\ncd discord-rpc-tui\npnpm install\nmkdir -p ~/.config/discord-rpc-tui\ncp -n config.example.json ~/.config/discord-rpc-tui/config.json\n# Set your Discord application's Client ID before installing\n${EDITOR:-nano} ~/.config/discord-rpc-tui/config.json\nbash install.sh",
+      "git clone https://github.com/fxckcode/discord-rpc-tui.git\ncd discord-rpc-tui\npnpm install\nmkdir -p ~/.config/discord-rpc-tui\ncp -n config.example.json ~/.config/discord-rpc-tui/config.json\n# Set your Discord application's Client ID before installing\n${EDITOR:-nano} ~/.config/discord-rpc-tui/config.json",
     copy: "Copy install commands",
     copied: "Copied!",
     failed: "Couldn’t copy. Select the commands below.",
-    next: "Create an application in the Discord Developer Portal, then replace the sample Client ID before running the installer. Keep Discord desktop open when starting rpc-tui.",
+    next: "After saving your Discord application's Client ID, run bash install.sh separately. Keep Discord desktop open when starting rpc-tui.",
     docs: "Follow the setup guide",
     compatibility: "Bash installer · Optional systemd auto-start on Linux",
   },
