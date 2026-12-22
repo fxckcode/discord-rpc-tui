@@ -1,198 +1,168 @@
 # RPCraft
 
-**Craft your Discord Presence** — CLI, TUI, web gallery, and MCP server for Discord Rich Presence.
+**Tell your agent. Discord follows.**
 
-## Features
+Change your Discord presence from the coding agent you already use: Claude Code, Codex, Pi, Cursor or any other that supports [MCP](https://modelcontextprotocol.io). RPCraft is the open source server in between. It also has a terminal interface, a background service and a [gallery](https://www.rpcraft.cloud/presences) of presences ready to copy.
 
-- 🎨 **Beautiful TUI** — built with Ink (React), full keyboard navigation
-- 🔄 **Activity Rotation** — set multiple profiles that rotate automatically
-- 🔗 **Auto-reconnect** — survives Discord restarts with exponential backoff
-- 📋 **Rich Presence** — state, details, timestamps, buttons (max 2), images via asset keys or external URLs (static PNG/JPEG — Discord CDN strips GIF animation)
-- 🌐 **Presence Gallery** — browse and apply beautiful presences at [rpcraft.sh](https://rpcraft.sh)
-- 🤖 **MCP Server** — Model Context Protocol server for agent CLI integration (Hermes Agent, Claude Code, Codex CLI)
-- ⚙️ **Configurable** — JSON config at `~/.config/rpcraft/config.json`
-- 🚀 **Auto-start** — systemd user service
+[Website](https://www.rpcraft.cloud) · [Docs](https://www.rpcraft.cloud/docs) · [Gallery](https://www.rpcraft.cloud/presences) · [Contribute](CONTRIBUTING.md)
 
-## Quick Start
+## Quick start
+
+You need Node.js 22 or newer, [pnpm](https://pnpm.io/installation), git and the Discord desktop app open. Discord in a browser does not work.
 
 ### 1. Install
 
 ```bash
 git clone https://github.com/fxckcode/discord-rpc-tui.git
 cd discord-rpc-tui
-pnpm install
 bash install.sh
 ```
 
-### 2. Configure
+The installer builds the CLI and copies it to `~/.local/share/discord-rpc-tui`, so you can delete the clone. On Linux it also offers a background service. For the CLI alone, run `bash install.sh --no-service`.
 
-Edit `~/.config/rpcraft/config.json`:
+### 2. Set your Client ID
+
+1. Open the [Discord Developer Portal](https://discord.com/developers/applications) and create a **New Application**.
+2. In **General Information**, copy the **Application ID**. That is your Client ID, and it is public.
+3. Put it in `~/.config/discord-rpc-tui/config.json`:
 
 ```json
 {
   "clientId": "YOUR_CLIENT_ID_HERE",
   "profiles": [
+    { "name": "Hello", "activity": { "name": "RPCraft", "details": "It works", "type": 0 } }
+  ]
+}
+```
+
+### 3. Start it
+
+Open a new terminal and run `rpc-tui`.
+
+### 4. Check that Discord picked it up
+
+The terminal shows **connected** and your profile shows **Playing RPCraft**. If it is connected but your profile is empty, turn on activity sharing in Discord, under User Settings, Activity Privacy.
+
+## Connect your agent
+
+| Agent | Setup |
+| --- | --- |
+| Claude Code | `claude mcp add --scope user rpcraft -- rpc-tui mcp` |
+| Codex | `codex mcp add rpcraft -- rpc-tui mcp` |
+| Pi 0.99+ | `pi mcp add rpcraft -- rpc-tui mcp` |
+| Antigravity | `agy mcp add rpcraft -- rpc-tui mcp` |
+| Any other | Command `rpc-tui`, argument `mcp`. See [the docs](https://www.rpcraft.cloud/docs#agents) |
+
+Then say: "Set my Discord presence to deep work."
+
+| Tool | What it does |
+| --- | --- |
+| `set_activity` | Sets the presence: name, details, state, type, images, elapsed time and up to two buttons |
+| `set_profile` | Applies a profile from your config by name |
+| `list_profiles` | Lists the profiles in your config |
+| `get_status` | Tells whether RPCraft is connected and whether Discord is open |
+| `connect`, `disconnect` | Connects, or clears the presence and disconnects |
+| `open_dev_portal` | Gives the address where you upload images |
+
+What an agent sets lasts as long as its session.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `rpc-tui` | Opens the terminal interface. Without a terminal, it runs in the background |
+| `rpc-tui set-activity '<JSON>'` | Saves a presence as your first profile. On Linux it restarts the service |
+| `rpc-tui mcp` | Starts the MCP server for a local agent |
+| `rpc-tui mcp --sse --port 3100` | Starts it over HTTP, on this computer only |
+| `rpc-tui --help` | Shows every command |
+
+In the terminal interface: `q` quits, `Space` pauses, `n` goes to the next profile and `r` reloads the config.
+
+## Configuration
+
+`~/.config/discord-rpc-tui/config.json`:
+
+```json
+{
+  "clientId": "123456789012345678",
+  "rotationInterval": 600,
+  "showRepoButton": true,
+  "profiles": [
     {
       "name": "Coding",
       "activity": {
-        "state": "Building RPCraft",
-        "details": "TypeScript • Ink",
+        "name": "Deep work",
+        "details": "Rewriting the parser",
+        "state": "Back at lunch",
+        "type": 0,
         "startTimestamp": true,
-        "type": 0
+        "largeImageUrl": "https://www.rpcraft.cloud/art/midnight-code.png",
+        "buttons": [{ "label": "See the project", "url": "https://github.com/you/project" }]
       }
     }
   ]
 }
 ```
 
-### 3. Get a Client ID
+- `rotationInterval`: seconds before the next profile, in the terminal and in the service. `0` stays on the first one.
+- `showRepoButton`: adds a button that links to `repoUrl`. Set it to `false` to remove it.
+- `transport`: only `"ipc"`, the local connection to the Discord app. You can leave it out. Any other value is an error.
+- `type`: `0` playing, `1` streaming, `2` listening, `3` watching, `5` competing.
 
-1. Go to https://discord.com/developers/applications
-2. Create **New Application**
-3. Copy the **Client ID** (snowflake number)
-4. Paste it into your config
+### Images
 
-### 4. Run
+| Field | Where the image lives | Animated |
+| --- | --- | --- |
+| `largeImageUrl`, `smallImageUrl` | Any public HTTPS address | GIF, animated WebP and AVIF |
+| `largeImageKey`, `smallImageKey` | Uploaded to your application, under Rich Presence, Art Assets | No |
 
-```bash
-# Run manually (TUI)
-~/.local/share/rpcraft/bin/rpc-tui
+## Background service
 
-# Or as a service (auto-start)
-systemctl --user start rpcraft
-```
-
-## Keybindings
-
-| Key | Action |
-|-----|--------|
-| `q` | Quit |
-| `Space` | Pause/resume RPC |
-| `n` | Next activity profile |
-| `r` | Reload config |
-
-## Presence Gallery
-
-Browse a curated gallery of Rich Presences and apply them with one click:
-
-👉 **[rpcraft.sh](https://rpcraft.sh)**
-
-Each presence includes ready-to-use config snippets for your `~/.config/rpcraft/config.json`.
-
-## MCP Server
-
-`rpc-tui` includes a [Model Context Protocol](https://modelcontextprotocol.io) server for AI agent integration.
-
-### Usage
+Linux with systemd only, and optional:
 
 ```bash
-# Stdio mode (for CLI agents)
-rpc-tui mcp
-
-# SSE mode (for HTTP clients)
-rpc-tui mcp --sse --port 3100
+systemctl --user start discord-rpc-tui
+systemctl --user enable discord-rpc-tui
+systemctl --user status discord-rpc-tui
+journalctl --user -u discord-rpc-tui -f
 ```
 
-### Available Tools
+## Platforms
 
-| Tool | Description | Parameters |
-|------|-------------|------------|
-| `set_activity` | Set custom Rich Presence | `state`, `details`, `name`, `type`, `startTimestamp`, `largeImageKey`, `largeImageUrl`, `largeImageText`, `smallImageKey`, `smallImageUrl`, `smallImageText`, `buttons[]` |
-| `list_profiles` | List profiles from config | _(none)_ |
-| `get_status` | Get connection + Discord status | _(none)_ |
-| `set_profile` | Activate a profile by name | `name` (required) |
-| `connect` | Connect to Discord RPC | _(none)_ |
-| `disconnect` | Disconnect from Discord RPC | _(none)_ |
-| `open_dev_portal` | Open Dev Portal to upload images | _(none)_ |
+| Platform | CLI and MCP server | Installer and service |
+| --- | --- | --- |
+| Linux | Tested in CI. Covers the regular, Snap and Flatpak Discord packages | Supported with systemd |
+| macOS | Looks for Discord in the temporary folder. Not verified yet | The installer skips the service |
+| Windows | Looks for the Discord named pipe. Not verified yet | Not available |
 
-## Config File
+On macOS and Windows you can run it by hand: `pnpm install`, `pnpm build`, `node dist/index.js`. If you try it, [tell us how it went](https://github.com/fxckcode/discord-rpc-tui/issues/new/choose).
 
-Located at `~/.config/rpcraft/config.json`:
+## Upgrade and uninstall
 
-```json
-{
-  "clientId": "123456789012345678",
-  "transport": "ipc",
-  "profiles": [
-    {
-      "name": "Playing",
-      "activity": {
-        "state": "Exploring Hyrule",
-        "details": "Zelda: Tears of the Kingdom",
-        "largeImageKey": "zelda",
-        "largeImageText": "Zelda TOTK",
-        "type": 0,
-        "startTimestamp": true,
-        "buttons": [{ "label": "Watch Stream", "url": "https://twitch.tv/..." }]
-      }
-    }
-  ],
-  "rotationInterval": 600,
-  "showRepoButton": true,
-  "repoUrl": "https://github.com/fxckcode/discord-rpc-tui",
-  "repoButtonLabel": "⭐ View on GitHub"
-}
-```
+To upgrade, run `git pull` and `bash install.sh` again. Your config is kept.
 
-### Images — Asset Keys vs External URLs
-
-You have two ways to set images in your Rich Presence:
-
-| Method | Field | Source | Animated |
-|--------|-------|--------|:---:|
-| **Asset Key** | `largeImageKey` / `smallImageKey` | Upload to [Discord Developer Portal](https://discord.com/developers/applications) → Rich Presence → Art Assets | ❌ |
-| **External URL** | `largeImageUrl` / `smallImageUrl` | Any public HTTPS URL (GitHub, Imgur, your own server, etc.) | ❌ |
-
-> **⚠️ Limitation:** Discord's CDN proxy processes all external images and strips animation from GIFs. Only static PNG/JPEG/WebP images will display correctly. This is a Discord limitation — not a bug in RPCraft. Even tools like [Vencord CustomRPC](https://vencord.dev/plugins/CustomRPC) only use application assets, not external URLs.
-
-**Asset Key (static only)** — upload PNG/JPEG to Discord's Developer Portal under Rich Presence → Art Assets. Reference the asset by its name (lowercase, no extension):
-```json
-"largeImageKey": "my_asset_name"
-```
-
-**External URL (static PNG/JPEG recommended)** — host your image anywhere and paste the URL. Supported formats: **jpg, png, webp**. For best results use images under 1024×1024 and under 1MB:
-```json
-"largeImageUrl": "https://example.com/my-image.png"
-```
-
-## Architecture
-
-```
-src/
-├── index.tsx              # Entry — renders Ink app
-├── app.tsx                # Main App component
-├── mcp/
-│   ├── mcp-handlers.ts    # MCP tool handlers
-│   └── mcp-server.ts      # MCP server bootstrap
-├── core/
-│   ├── rpc-manager.ts     # Discord RPC (connect, activity, reconnect)
-│   ├── config-manager.ts  # Config (read/write/validate with Zod)
-│   ├── discord-detector.ts# Detect Discord via /tmp/discord-ipc-0
-│   └── activity-rotator.ts# Timer-based profile rotation
-├── components/
-│   └── status-bar.tsx     # Connection status
-└── types/
-    └── index.ts           # TypeScript types
-```
-
-## Development
+To remove it:
 
 ```bash
-pnpm dev        # Watch mode
-pnpm build      # Production build
-pnpm test       # Run tests
-pnpm start      # Start the TUI
+systemctl --user disable --now discord-rpc-tui   # only if you use the service
+rm -f ~/.config/systemd/user/discord-rpc-tui.service
+rm -r ~/.local/share/discord-rpc-tui
 ```
 
-## systemd
+### From npm
+
+`@rpcraft/cli` is not on npm yet. It will be, from the first tagged release:
 
 ```bash
-systemctl --user start   rpcraft
-systemctl --user stop    rpcraft
-systemctl --user enable  rpcraft
-journalctl --user -u rpcraft -f
+npm install -g @rpcraft/cli       # install
+npm install -g @rpcraft/cli@latest # upgrade
+npm uninstall -g @rpcraft/cli     # uninstall
 ```
+
+## Contribute
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md). Adding a presence to the gallery takes one entry in one file. Report security problems [in private](SECURITY.md).
 
 ## License
 
-MIT
+[MIT](LICENSE). Not affiliated with Discord Inc.

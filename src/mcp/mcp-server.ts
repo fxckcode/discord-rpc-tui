@@ -121,7 +121,8 @@ export async function startDiscordRpcMcpServer(
 
     await mcpServer.connect(transport);
 
-    app.listen(port, () => {
+    // This mode has no authentication, so it only listens on this computer.
+    app.listen(port, '127.0.0.1', () => {
       console.error(`[discord-rpc-mcp] MCP server running in SSE mode on http://localhost:${port}/mcp`);
     });
 
