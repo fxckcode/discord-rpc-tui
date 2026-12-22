@@ -40,6 +40,7 @@ function createMockDiscordDetector(discordRunning = false): DiscordDetector {
   const emitter = new EventEmitter() as DiscordDetector;
   return Object.assign(emitter, {
     isDiscordRunning: vi.fn().mockReturnValue(discordRunning),
+    getAvailability: vi.fn().mockReturnValue(discordRunning ? 'running' : 'closed'),
     startPolling: vi.fn(),
     stopPolling: vi.fn(),
     destroy: vi.fn(),
@@ -228,6 +229,15 @@ describe('handleGetStatus', () => {
   });
 });
 
+describe('handleGetStatus on a platform that cannot be checked', () => {
+  it('should report null instead of a closed Discord', async () => {
+    const detector = createMockDiscordDetector(false);
+    vi.mocked(detector.getAvailability).mockReturnValue('unknown');
+    const result = await handleGetStatus(createMockRPCManager(), createMockConfigManager(SAMPLE_CONFIG), detector);
+    expect(JSON.parse((result.content[0] as any).text).discordOnline).toBeNull();
+  });
+});
+
 describe('handleSetProfile', () => {
   it('should return error when not connected', async () => {
     const rpc = createMockRPCManager({ status: 'disconnected' });
@@ -272,6 +282,16 @@ describe('handleConnect', () => {
     expect(connect).toHaveBeenCalledWith('123456789');
     expect(result.isError).toBeFalsy();
     expect((result.content[0] as any).text).toContain('Connected');
+  });
+
+  it('should report the failure when the connection emits an error', async () => {
+    const rpc = createMockRPCManager({ status: 'disconnected' });
+    rpc.connect = vi.fn(async () => {
+      rpc.emit('error', new Error('Could not connect'));
+    });
+    const result = await handleConnect(rpc, createMockConfigManager(SAMPLE_CONFIG));
+    expect(result.isError).toBe(true);
+    expect((result.content[0] as any).text).toContain('Could not connect');
   });
 
   it('should return already connected when status is connected', async () => {

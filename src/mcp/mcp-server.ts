@@ -31,8 +31,8 @@ export async function startDiscordRpcMcpServer(
 ): Promise<void> {
   const mcpServer = new McpServer(
     {
-      name: 'engineering-reality',
-      version: '0.2.0',
+      name: 'rpcraft',
+      version: '0.4.0',
     },
     {
       capabilities: {
@@ -56,10 +56,10 @@ export async function startDiscordRpcMcpServer(
       startTimestamp: z.union([z.boolean(), z.number()]).optional(),
       largeImageKey: z.string().optional(),
       largeImageText: z.string().optional(),
-      largeImageUrl: z.string().url().optional().describe('External image URL (auto-converted for Discord RPC)'),
+      largeImageUrl: z.string().url().optional().describe('External image URL'),
       smallImageKey: z.string().optional(),
       smallImageText: z.string().optional(),
-      smallImageUrl: z.string().url().optional().describe('External image URL (auto-converted for Discord RPC)'),
+      smallImageUrl: z.string().url().optional().describe('External image URL'),
       buttons: z.array(z.object({ label: z.string(), url: z.string() })).max(2).optional(),
     }),
   }, async (args) => handleSetActivity(rpcManager, args as Record<string, unknown>));
@@ -121,7 +121,8 @@ export async function startDiscordRpcMcpServer(
 
     await mcpServer.connect(transport);
 
-    app.listen(port, () => {
+    // This mode has no authentication, so it only listens on this computer.
+    app.listen(port, '127.0.0.1', () => {
       console.error(`[discord-rpc-mcp] MCP server running in SSE mode on http://localhost:${port}/mcp`);
     });
 

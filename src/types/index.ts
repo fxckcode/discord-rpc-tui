@@ -29,7 +29,8 @@ export interface RepoButtonConfig {
 
 export interface Config {
   clientId: string;
-  transport: 'ipc' | 'websocket';
+  /** RPCraft talks to the local Discord app over IPC. No other transport is supported. */
+  transport: 'ipc';
   profiles: Profile[];
   rotationInterval: number;
   showRepoButton?: boolean;

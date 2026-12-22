@@ -1,40 +1,107 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-echo "=== Discord RPC TUI Installer ==="
+echo "=== RPCraft installer ==="
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 INSTALL_DIR="${HOME}/.local/share/discord-rpc-tui"
 BIN_DIR="${INSTALL_DIR}/bin"
+CONFIG_DIR="${HOME}/.config/discord-rpc-tui"
+WITH_SERVICE=1
+
+usage() {
+  cat << 'USAGE'
+Usage: bash install.sh [--no-service]
+
+  --no-service   Install the CLI only. Skips the systemd user service.
+  -h, --help     Show this help.
+USAGE
+}
+
+for arg in "$@"; do
+  case "$arg" in
+    --no-service) WITH_SERVICE=0 ;;
+    -h|--help) usage; exit 0 ;;
+    *) echo "Unknown option: $arg" >&2; usage >&2; exit 1 ;;
+  esac
+done
+
+fail() {
+  echo "Error: $1" >&2
+  exit 1
+}
+
+# Asks a yes/no question. Without a terminal or input, the answer is no.
+confirm() {
+  local answer
+  read -rp "$1 (Y/n): " answer || { echo ""; return 1; }
+  [[ ! "$answer" =~ ^[Nn] ]]
+}
+
+NODE_BIN="$(command -v node || true)"
+[ -n "$NODE_BIN" ] || fail "Node.js 22 or newer is required. Install it and run this again."
+"$NODE_BIN" -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 22 ? 0 : 1)' \
+  || fail "Node.js 22 or newer is required. Found $("$NODE_BIN" --version)."
+command -v pnpm &>/dev/null || fail "pnpm is required. See https://pnpm.io/installation"
 
 # Build
 echo "Building..."
 cd "$SCRIPT_DIR"
-pnpm build
+pnpm install --frozen-lockfile || fail "Could not install the build dependencies."
+pnpm build || fail "The build failed. Nothing was installed."
 
 # Install files
 mkdir -p "$BIN_DIR"
 cp -r dist "$INSTALL_DIR/"
-cp package.json pnpm-lock.yaml "$INSTALL_DIR/" 2>/dev/null || true
+cp package.json pnpm-lock.yaml pnpm-workspace.yaml "$INSTALL_DIR/"
 
-# Install production dependencies in the install dir (needed for externals like @modelcontextprotocol/sdk)
-if command -v pnpm &>/dev/null; then
-  echo "Installing production dependencies..."
-  cd "$INSTALL_DIR" && pnpm install --prod --frozen-lockfile 2>/dev/null || pnpm install --prod 2>/dev/null || true
-elif command -v npm &>/dev/null; then
-  cd "$INSTALL_DIR" && npm install --omit=dev 2>/dev/null || true
-fi
-cd "$SCRIPT_DIR"
+# The bundle loads its dependencies at runtime, so the CLI does not start without them.
+echo "Installing production dependencies..."
+(cd "$INSTALL_DIR" && pnpm install --prod --frozen-lockfile) \
+  || fail "Could not install the production dependencies in $INSTALL_DIR. The CLI is not usable yet."
 
 # Create wrapper (points to INSTALL_DIR — survives deleting the clone)
-cat > "$BIN_DIR/rpc-tui" << WRAPPER
-#!/usr/bin/env bash
-set -euo pipefail
-if [ -d "${HOME}/.hermes/node/bin" ]; then
-  export PATH="${HOME}/.hermes/node/bin:\${PATH}"
-fi
+printf '#!/usr/bin/env bash\nset -euo pipefail\nINSTALL_DIR=%q\nINSTALL_NODE=%q\n' "$INSTALL_DIR" "$NODE_BIN" > "$BIN_DIR/rpc-tui"
+cat >> "$BIN_DIR/rpc-tui" << 'WRAPPER'
 cd "$INSTALL_DIR"
-exec node dist/index.js "\$@"
+if [ -x "$INSTALL_NODE" ]; then
+  exec "$INSTALL_NODE" dist/index.js "$@"
+fi
+# Version-manager initialization is optional, not a prerequisite for PATH nodes.
+export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+runtime_node=""
+if [ -s "$NVM_DIR/nvm.sh" ]; then
+  source "$NVM_DIR/nvm.sh" >/dev/null 2>&1 || true
+  if declare -F nvm >/dev/null; then
+    if nvm use --silent default >/dev/null 2>&1 && node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 22 ? 0 : 1)' >/dev/null 2>&1; then
+      runtime_node="$(command -v node)"
+    fi
+  fi
+fi
+# A deleted default alias must not strand other supported installed versions.
+if [ -z "$runtime_node" ]; then
+best_major=0 best_minor=0 best_patch=0
+for candidate in "$NVM_DIR"/versions/node/v*/bin/node; do
+  [ -x "$candidate" ] || continue
+  version="${candidate%/bin/node}"
+  version="${version##*/}"
+  if [[ "$version" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+    major="${BASH_REMATCH[1]}" minor="${BASH_REMATCH[2]}" patch="${BASH_REMATCH[3]}"
+    if (( major >= 22 && (major > best_major || (major == best_major && minor > best_minor) || (major == best_major && minor == best_minor && patch > best_patch)) )); then
+      runtime_node="$candidate"
+      best_major="$major" best_minor="$minor" best_patch="$patch"
+    fi
+  fi
+done
+fi
+if [ -z "$runtime_node" ]; then
+  runtime_node="$(command -v node || true)"
+fi
+if [ -z "$runtime_node" ]; then
+  echo 'RPCraft requires Node.js 22+. Install Node and rerun install.sh.' >&2
+  exit 127
+fi
+exec "$runtime_node" dist/index.js "$@"
 WRAPPER
 chmod +x "$BIN_DIR/rpc-tui"
 echo "Binary installed to: $BIN_DIR/rpc-tui"
@@ -62,7 +129,6 @@ esac
 export PATH="$PATH:$BIN_DIR"
 
 # Create default config
-CONFIG_DIR="${HOME}/.config/discord-rpc-tui"
 if [ ! -f "$CONFIG_DIR/config.json" ]; then
   mkdir -p "$CONFIG_DIR"
   cat > "$CONFIG_DIR/config.json" << 'CONFIG'
@@ -83,42 +149,45 @@ if [ ! -f "$CONFIG_DIR/config.json" ]; then
 }
 CONFIG
   echo "Config created at: $CONFIG_DIR/config.json"
-  echo "⚠️  Edit it and set your Discord Client ID!"
+  echo "Set your Discord Client ID in it: https://discord.com/developers/applications"
 else
   echo "Config already exists at: $CONFIG_DIR/config.json"
 fi
 
-# Systemd service (Linux only)
-if [[ "$(uname)" == "Linux" ]] && command -v systemctl &>/dev/null && [ -f "$SCRIPT_DIR/systemd/discord-rpc-tui.service" ]; then
-  SYSTEMD_DIR="${HOME}/.config/systemd/user"
-  mkdir -p "$SYSTEMD_DIR"
-  cp "$SCRIPT_DIR/systemd/discord-rpc-tui.service" "$SYSTEMD_DIR/"
-  systemctl --user daemon-reload
+# Systemd user service (Linux only, optional). A failure here leaves the CLI usable.
+SERVICE_NOTE=""
+install_service() {
+  local systemd_dir="${HOME}/.config/systemd/user"
+  mkdir -p "$systemd_dir" || return 1
+  cp "$SCRIPT_DIR/systemd/discord-rpc-tui.service" "$systemd_dir/" || return 1
+  systemctl --user daemon-reload || return 1
   echo "Systemd service installed"
-
-  read -rp "Start on login? (Y/n): " START_ON_LOGIN
-  if [ "$START_ON_LOGIN" != "n" ] && [ "$START_ON_LOGIN" != "N" ]; then
-    systemctl --user enable discord-rpc-tui
+  if confirm "Start on login?"; then
+    systemctl --user enable discord-rpc-tui || return 1
     echo "Auto-start enabled"
   fi
-
-  read -rp "Start now? (Y/n): " START_NOW
-  if [ "$START_NOW" != "n" ] && [ "$START_NOW" != "N" ]; then
-    systemctl --user start discord-rpc-tui
+  if confirm "Start now?"; then
+    systemctl --user start discord-rpc-tui || return 1
     echo "Service started"
   fi
-else
-  echo "ℹ️  Auto-start not configured (no systemd found)"
-  echo "   Start manually: rpc-tui mcp"
+}
+
+if [ "$WITH_SERVICE" -eq 0 ]; then
+  SERVICE_NOTE="Service skipped. Run rpc-tui to start RPCraft."
+elif [[ "$(uname)" != "Linux" ]] || ! command -v systemctl &>/dev/null; then
+  SERVICE_NOTE="No systemd here, so there is no service. Run rpc-tui to start RPCraft."
+elif ! install_service; then
+  SERVICE_NOTE="Warning: the service could not be set up. The CLI works: run rpc-tui to start RPCraft."
 fi
 
 echo ""
 echo "=== Installation complete ==="
 echo ""
-echo "  rpc-tui mcp       # Start MCP server"
-echo "  rpc-tui            # Launch TUI"
+[ -z "$SERVICE_NOTE" ] || { echo "$SERVICE_NOTE"; echo ""; }
+echo "  rpc-tui            # Launch the TUI"
+echo "  rpc-tui mcp        # Start the MCP server"
 echo "  rpc-tui --help     # Show help"
 echo ""
 echo "Config: $CONFIG_DIR/config.json"
 echo ""
-echo "⚠️  Open a new terminal or restart your shell to use 'rpc-tui'"
+echo "Open a new terminal or restart your shell to use 'rpc-tui'"

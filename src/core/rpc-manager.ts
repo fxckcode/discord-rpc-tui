@@ -2,6 +2,7 @@ import { EventEmitter } from 'node:events';
 import { Client } from '@xhayper/discord-rpc';
 import type { ActivityConfig, ConnectionStatus, RepoButtonConfig } from '../types/index.js';
 import { injectRepoButton } from './activity-utils.js';
+import { getIpcPathList } from './ipc-paths.js';
 
 export declare interface RPCManager {
   on(event: 'connected', listener: () => void): this;
@@ -38,10 +39,14 @@ export class RPCManager extends EventEmitter {
   async connect(clientId: string): Promise<void> {
     this.clientId = clientId;
     this.destroyed = false;
+    this.clearReconnectTimer();
     this.setStatus('connecting');
 
     try {
-      this.client = new Client({ clientId, transport: { type: 'ipc' } });
+      this.client = new Client({
+        clientId,
+        transport: { type: 'ipc', pathList: getIpcPathList(process.platform, process.env) },
+      });
 
       this.client.on('ready', () => {
         this.reconnectAttempt = 0;
@@ -91,25 +96,15 @@ export class RPCManager extends EventEmitter {
       rpcActivity.endTimestamp = finalActivity.endTimestamp;
     }
 
-    // Assets
-    // largeImageKey: uploaded asset name from Dev Portal (static images only)
-    // largeImageUrl: external URL (static PNG/JPEG only — Discord CDN strips GIF animation)
-    // Discord RPC uses mp:external/ prefix in large_image for external URLs
-    // Both large_image (mp:external/URL) and large_url (raw URL) are required
-    if (finalActivity.largeImageUrl) {
-      rpcActivity.largeImageKey = `mp:external/${finalActivity.largeImageUrl}`;
-      rpcActivity.largeImageUrl = finalActivity.largeImageUrl;
-    } else if (finalActivity.largeImageKey) {
-      rpcActivity.largeImageKey = finalActivity.largeImageKey;
-    }
+    // Discord's large_image and small_image take an uploaded asset name or an
+    // external URL as is. large_url is a different field: the link that opens
+    // when someone clicks the image, so the picture must not go there.
+    const largeImage = finalActivity.largeImageUrl ?? finalActivity.largeImageKey;
+    if (largeImage) rpcActivity.largeImageKey = largeImage;
     if (finalActivity.largeImageText) rpcActivity.largeImageText = finalActivity.largeImageText;
 
-    if (finalActivity.smallImageUrl) {
-      rpcActivity.smallImageKey = `mp:external/${finalActivity.smallImageUrl}`;
-      rpcActivity.smallImageUrl = finalActivity.smallImageUrl;
-    } else if (finalActivity.smallImageKey) {
-      rpcActivity.smallImageKey = finalActivity.smallImageKey;
-    }
+    const smallImage = finalActivity.smallImageUrl ?? finalActivity.smallImageKey;
+    if (smallImage) rpcActivity.smallImageKey = smallImage;
     if (finalActivity.smallImageText) rpcActivity.smallImageText = finalActivity.smallImageText;
 
     // Buttons (max 2)
@@ -129,8 +124,15 @@ export class RPCManager extends EventEmitter {
     }
   }
 
+  private clearReconnectTimer(): void {
+    if (!this.reconnectTimer) return;
+    clearTimeout(this.reconnectTimer);
+    this.reconnectTimer = null;
+  }
+
   private scheduleReconnect(): void {
-    if (this.destroyed) return;
+    // A failed login can both reject and emit "disconnected"; keep a single timer.
+    if (this.destroyed || this.reconnectTimer) return;
 
     const delay = Math.min(
       1000 * Math.pow(2, this.reconnectAttempt),
@@ -142,6 +144,7 @@ export class RPCManager extends EventEmitter {
     this.emit('reconnecting', this.reconnectAttempt);
 
     this.reconnectTimer = setTimeout(async () => {
+      this.reconnectTimer = null;
       if (this.destroyed) return;
       try {
         await this.connect(this.clientId);
@@ -154,10 +157,7 @@ export class RPCManager extends EventEmitter {
   async destroy(): Promise<void> {
     this.destroyed = true;
 
-    if (this.reconnectTimer) {
-      clearTimeout(this.reconnectTimer);
-      this.reconnectTimer = null;
-    }
+    this.clearReconnectTimer();
 
     if (this.client) {
       try {

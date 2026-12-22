@@ -1,8 +1,9 @@
 import type { MetadataRoute } from 'next';
 import { presences } from '@/data/presences';
+import { siteConfig } from '@/config/site';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://rpcraft.cloud';
+  const baseUrl = siteConfig.url;
 
   const staticPages = [
     { url: baseUrl, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 1 },

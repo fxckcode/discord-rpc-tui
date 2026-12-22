@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
+# Runs the built CLI from this checkout. install.sh writes its own launcher.
 set -euo pipefail
-DIR="/home/fxckcode/.local/share/discord-rpc-tui"
-export PATH="/home/fxckcode/.hermes/node/bin:$PATH"
-cd "$DIR"
-exec node dist/index.js "$@"
+ROOT="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+if [ ! -f "$ROOT/dist/index.js" ]; then
+  echo "RPCraft is not built. Run: pnpm install && pnpm build" >&2
+  exit 1
+fi
+exec node "$ROOT/dist/index.js" "$@"

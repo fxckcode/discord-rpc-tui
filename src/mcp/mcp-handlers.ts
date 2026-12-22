@@ -66,11 +66,13 @@ export async function handleGetStatus(
   discordDetector: DiscordDetector,
 ): Promise<CallToolResult> {
   const config = await configManager.load().catch(() => null);
+  // null means the platform cannot be checked, which is not the same as closed.
+  const availability = discordDetector.getAvailability();
   return textResult(
     JSON.stringify(
       {
         status: rpcManager.status,
-        discordOnline: discordDetector.isDiscordRunning(),
+        discordOnline: availability === 'unknown' ? null : availability === 'running',
         currentProfile: config?.profiles[0]?.name ?? null,
         profileCount: config?.profiles.length ?? 0,
       },
@@ -118,7 +120,23 @@ export async function handleConnect(
 
   try {
     const config = await configManager.load();
-    await rpcManager.connect(config.clientId);
+    // connect() reports a failure through events and keeps retrying, so read the result here.
+    let failure: Error | null = null;
+    const handleError = (error: Error) => {
+      failure = error;
+    };
+    rpcManager.on('error', handleError);
+    try {
+      await rpcManager.connect(config.clientId);
+    } finally {
+      rpcManager.removeListener('error', handleError);
+    }
+    if (failure) {
+      return errorResult(
+        `Connection failed: ${(failure as Error).message || 'Discord did not answer'}. ` +
+          'Check that the Discord desktop app is open. RPCraft keeps retrying.',
+      );
+    }
     return textResult('Connected to Discord RPC');
   } catch (err) {
     return errorResult(`Connection failed: ${(err as Error).message}`);

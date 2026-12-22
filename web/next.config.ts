@@ -1,6 +1,11 @@
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
+  // The CLI has its own lockfile one folder up, so name this app as the root.
+  outputFileTracingRoot: dirname(fileURLToPath(import.meta.url)),
+
   // Enable React strict mode for development
   reactStrictMode: true,
 

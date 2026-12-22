@@ -1,0 +1,40 @@
+name: Bug
+description: Something does not work as the docs say
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Do not paste tokens, passwords or client secrets. A Client ID is public.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where
+      options: [CLI or terminal interface, MCP server, Background service, Website or gallery]
+    validations: { required: true }
+  - type: input
+    id: platform
+    attributes:
+      label: Platform
+      placeholder: Ubuntu 24.04, Discord from Flatpak, Node 22.11
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes:
+      label: RPCraft version or commit
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce, and what happened
+    validations: { required: true }
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations: { required: true }
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Remove private names and paths first. On Linux, use journalctl --user -u discord-rpc-tui -n 50
+      render: text

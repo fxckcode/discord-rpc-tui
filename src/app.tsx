@@ -120,7 +120,7 @@ export function App({ configManager, rpcManager, discordDetector }: AppProps) {
 
   // Activity rotation
   useEffect(() => {
-    if (!config || paused || status !== 'connected' || config.rotationInterval <= 0) return;
+    if (!config || paused || status !== 'connected' || config.rotationInterval <= 0 || config.profiles.length <= 1) return;
 
     const interval = setInterval(() => {
       setCurrentProfile((prev) => {
