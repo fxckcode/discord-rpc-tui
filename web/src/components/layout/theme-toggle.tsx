@@ -1,38 +1,33 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect } from "react";
 
 export function ThemeToggle() {
-  const [dark, setDark] = useState(true);
+  const [isDark, setIsDark] = useState(true);
 
   useEffect(() => {
-    const stored = localStorage.getItem('theme');
-    if (stored) {
-      setDark(stored === 'dark');
-    } else {
-      setDark(true);
-      document.documentElement.classList.add('dark');
-    }
+    setIsDark(document.documentElement.classList.contains("dark"));
   }, []);
 
-  useEffect(() => {
-    if (dark) {
-      document.documentElement.classList.add('dark');
-      localStorage.setItem('theme', 'dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-      localStorage.setItem('theme', 'light');
+  function handleToggle() {
+    const nextIsDark = !isDark;
+    setIsDark(nextIsDark);
+    document.documentElement.classList.toggle("dark", nextIsDark);
+    try {
+      localStorage.setItem("theme", nextIsDark ? "dark" : "light");
+    } catch {
+      // The theme remains usable when browser storage is unavailable.
     }
-  }, [dark]);
+  }
 
   return (
     <button
       type="button"
-      onClick={() => setDark(!dark)}
+      onClick={handleToggle}
       className="flex h-8 w-8 items-center justify-center rounded-md text-muted hover:text-ink hover:bg-surface-strong transition-all duration-200"
-      aria-label={dark ? 'Switch to light mode' : 'Switch to dark mode'}
+      aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
     >
-      {dark ? (
+      {isDark ? (
         <svg
           width="16"
           height="16"

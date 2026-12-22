@@ -1,0 +1,417 @@
+@reference '../../app/globals.css';
+
+/* Launch identity: warm charcoal, signal orange, technical detail. */
+.launch {
+  @apply overflow-hidden;
+}
+.launch-eyebrow {
+  @apply flex items-center gap-2 font-mono text-[10px] font-medium tracking-widest text-primary;
+}
+.launch-signal {
+  @apply h-1.5 w-1.5 rounded-full bg-primary;
+  box-shadow: 0 0 14px color-mix(in srgb, var(--primary) 45%, transparent);
+}
+.launch-hero {
+  @apply relative flex items-center justify-between gap-10 pt-16 pb-14 md:pt-24 md:pb-20;
+}
+.launch-hero__copy {
+  @apply relative z-10;
+}
+.launch-hero h1 {
+  @apply mt-6 font-medium text-ink;
+  font-size: clamp(2.75rem, 6.2vw, 5rem);
+  line-height: 1.07;
+  letter-spacing: -0.065em;
+}
+.launch-hero h1 span {
+  @apply text-primary;
+}
+.launch-hero__description {
+  @apply mt-6 max-w-lg text-base leading-relaxed text-body md:text-lg;
+}
+.launch-actions {
+  @apply mt-8 flex flex-wrap items-center gap-3;
+}
+.launch-button {
+  @apply inline-flex min-h-12 items-center justify-center gap-3 rounded-md px-5 py-3 text-sm font-semibold no-underline transition-all;
+}
+.launch-button--primary {
+  @apply bg-primary text-on-primary hover:bg-primary-active;
+}
+.launch-button--secondary {
+  @apply border border-hairline-strong bg-surface-card text-ink hover:border-primary;
+}
+.launch-hero__note {
+  @apply mt-5 flex items-center gap-2 font-mono text-[10px] text-muted;
+}
+.launch-hero__motif {
+  @apply relative hidden h-64 w-64 shrink-0 items-center justify-center lg:flex;
+}
+.launch-hero__orbit {
+  @apply absolute inset-3 rounded-full border border-dashed border-hairline-strong;
+  transform: rotate(-20deg) scaleX(0.75);
+}
+.launch-hero__symbol {
+  @apply relative text-primary;
+  font-size: 14rem;
+  line-height: 1;
+  transform: rotate(-12deg);
+}
+.launch-hero__motif > span {
+  @apply absolute right-0 bottom-1 font-mono text-[9px] leading-relaxed tracking-widest text-muted;
+}
+.launch-hero__motif > svg {
+  @apply absolute bottom-0 left-10 text-muted;
+}
+.workbench {
+  @apply rounded-xl border border-hairline bg-surface-card p-2 md:p-3;
+}
+.workbench__heading {
+  @apply flex flex-col justify-between gap-3 px-4 pt-5 pb-6 sm:flex-row sm:items-end md:px-5;
+}
+.workbench__heading h2 {
+  @apply mt-2 text-xl font-medium tracking-tight text-ink;
+}
+.workbench__heading > p {
+  @apply text-xs text-muted;
+}
+.workbench__surface {
+  @apply grid min-w-0 overflow-hidden rounded-lg border border-hairline lg:grid-cols-2;
+}
+.workbench__editor {
+  @apply min-w-0;
+  background: var(--terminal-bg);
+  color: #d9d9d5;
+}
+.workbench__bar {
+  @apply flex h-12 items-center justify-between gap-2 border-b px-5 font-mono text-[10px];
+  border-color: #2c2d2b;
+  color: #9fa39b;
+}
+.workbench__bar > span:first-child {
+  @apply inline-flex items-center gap-2;
+}
+.workbench__status {
+  @apply rounded border px-2 py-0.5 text-[9px];
+  border-color: #3b4535;
+  color: #b6d39d;
+}
+.workbench__profiles {
+  @apply flex gap-1 border-b px-4 pt-2;
+  border-color: #2c2d2b;
+}
+.workbench__profile {
+  @apply flex min-h-11 cursor-pointer items-center gap-2 border-b-2 border-transparent px-3 py-3 font-mono text-[10px] transition-colors;
+  color: #a8aaa4;
+}
+.workbench__profile:hover {
+  color: #fff;
+}
+.workbench__profile--active {
+  border-color: #ff966b;
+  color: #ffb08d;
+}
+.workbench__code {
+  @apply px-5 pt-6 pb-7 font-mono text-xs leading-loose md:px-7;
+}
+.workbench__code pre {
+  @apply my-5 min-w-0 whitespace-pre-wrap break-words text-[11px] leading-loose md:text-xs;
+}
+.workbench__prompt {
+  color: #ffa377;
+}
+.workbench__comment {
+  @apply mt-3;
+  color: #858d80;
+}
+.workbench__key {
+  color: #b4c5dd;
+}
+.workbench__value {
+  color: #becfa5;
+}
+.workbench__number {
+  color: #e5b388;
+}
+.workbench__output {
+  @apply text-[10px];
+  color: #becfa5;
+}
+.workbench__cursor {
+  @apply ml-3;
+  color: #ff966b;
+  animation: cursor-blink 1.2s step-end infinite;
+}
+.workbench__result {
+  @apply relative flex flex-col items-center justify-center gap-4 border-t border-hairline px-5 py-7 lg:border-t-0 lg:border-l lg:px-10;
+  background-color: var(--canvas-soft);
+  background-image: radial-gradient(
+    var(--hairline-strong) 0.65px,
+    transparent 0.65px
+  );
+  background-size: 15px 15px;
+}
+.workbench__connector {
+  @apply absolute -left-4 top-1/2 hidden h-8 w-8 items-center justify-center rounded-full border border-hairline-strong bg-surface-card text-primary lg:flex;
+}
+.workbench__result-label {
+  @apply font-mono text-[9px] tracking-widest text-muted;
+}
+.workbench__caption {
+  @apply text-center font-mono text-[8px] text-muted;
+}
+.discord-preview {
+  @apply relative w-full max-w-sm overflow-hidden rounded-lg text-left shadow-xl;
+  background: #232428;
+  color: #f2f3f5;
+}
+.discord-preview__banner {
+  height: 56px;
+  background: repeating-linear-gradient(
+    125deg,
+    #846952 0px,
+    #846952 14px,
+    #91745a 14px,
+    #91745a 28px
+  );
+}
+.discord-preview__avatar {
+  @apply absolute left-4 top-7 flex h-14 w-14 items-center justify-center rounded-full border-4 font-mono text-xl;
+  border-color: #232428;
+  background: #ddbd92;
+  color: #3e332a;
+  transform: rotate(-8deg);
+}
+.discord-preview__avatar i {
+  @apply absolute -right-1 bottom-0 h-4 w-4 rounded-full border-4;
+  border-color: #232428;
+  background: #87b68b;
+}
+.discord-preview__body {
+  @apply px-4 pt-9 pb-4;
+}
+.discord-preview__name {
+  @apply flex items-center gap-2 text-lg font-semibold;
+}
+.discord-preview__name span {
+  color: #ddbd92;
+}
+.discord-preview__user-status {
+  @apply mt-0.5 text-[10px];
+  color: #c4c6cb;
+}
+.discord-preview__activity {
+  @apply mt-4 rounded-md p-3;
+  background: #2c2d32;
+}
+.discord-preview__type {
+  @apply mb-3 text-[9px] font-bold uppercase tracking-wider;
+}
+.discord-preview__content {
+  @apply flex gap-3;
+}
+.discord-preview__content > div:last-child {
+  @apply min-w-0;
+}
+.discord-preview__content strong {
+  @apply block text-[11px] font-semibold;
+}
+.discord-preview__content p,
+.discord-preview__content span {
+  @apply mt-1 block text-[9px] leading-relaxed;
+  color: #c4c6cb;
+}
+.presence-art {
+  @apply flex h-14 w-14 shrink-0 items-center justify-center rounded-md;
+}
+.presence-art--coding {
+  color: #d6c4ef;
+  background: #40334d;
+}
+.presence-art--gaming {
+  color: #c7dba2;
+  background: #37412c;
+}
+.presence-art--music {
+  color: #eac0aa;
+  background: #49362f;
+}
+.discord-preview__button {
+  @apply mt-3 flex min-h-9 items-center justify-center gap-2 rounded text-[10px] font-medium no-underline;
+  color: #eee;
+  background: #3c3d44;
+}
+.discord-preview__button:hover {
+  background: #484a52;
+}
+.launch-features {
+  @apply grid gap-8 py-14 md:grid-cols-3 md:gap-12 md:py-20;
+}
+.launch-feature__top {
+  @apply mb-5 flex items-center justify-between text-primary;
+}
+.launch-feature__top span {
+  @apply font-mono text-[10px] text-muted-soft;
+}
+.launch-feature h2 {
+  @apply text-lg font-medium tracking-tight;
+}
+.launch-feature p {
+  @apply mt-3 text-sm leading-relaxed text-body;
+}
+.launch-gallery {
+  @apply border-y border-hairline bg-canvas-soft py-14 md:py-20;
+}
+.launch-section-heading {
+  @apply mb-8 flex flex-col justify-between gap-5 md:flex-row md:items-end;
+}
+.launch-section-heading h2 {
+  @apply mt-4 max-w-xl text-3xl font-medium tracking-tight md:text-4xl;
+}
+.launch-section-heading p:not(.launch-eyebrow) {
+  @apply mt-4 text-sm leading-relaxed text-body;
+}
+.launch-section-heading > a,
+.launch-text-link {
+  @apply inline-flex shrink-0 items-center gap-2 text-xs font-medium text-ink no-underline hover:text-primary;
+}
+.launch-gallery__grid {
+  @apply grid gap-5 md:grid-cols-3;
+}
+.launch-card {
+  @apply overflow-hidden rounded-lg border border-hairline bg-surface-card no-underline transition-all hover:-translate-y-1 hover:border-hairline-strong;
+}
+.launch-card__art {
+  @apply relative flex h-48 items-center justify-center overflow-hidden;
+  background-size: 22px 22px;
+}
+.launch-card__art--coding {
+  color: #d7c9e8;
+  background-color: #38313e;
+  background-image:
+    linear-gradient(#a090b512 1px, transparent 1px),
+    linear-gradient(90deg, #a090b512 1px, transparent 1px);
+}
+.launch-card__art--gaming {
+  color: #d8e4b2;
+  background-color: #343c2e;
+  background-image: radial-gradient(#c0d38c25 1px, transparent 1px);
+}
+.launch-card__art--music {
+  color: #e9c1a3;
+  background-color: #48372e;
+  background-image: repeating-radial-gradient(
+    ellipse at center,
+    transparent 0px,
+    transparent 12px,
+    #e9c1a318 13px,
+    transparent 14px
+  );
+  background-size: 100% 100%;
+}
+.launch-card__category {
+  @apply absolute top-4 left-4 rounded-full border border-current px-2 py-1 font-mono text-[8px] uppercase tracking-wider opacity-80;
+}
+.launch-card__art > svg {
+  @apply transition-transform duration-300;
+}
+.launch-card:hover .launch-card__art > svg {
+  transform: rotate(-8deg) scale(1.08);
+}
+.launch-card__art-label {
+  @apply absolute bottom-4 left-4 font-mono text-[10px];
+}
+.launch-card__body {
+  @apply p-5;
+}
+.launch-card__body h3 {
+  @apply text-base font-medium;
+}
+.launch-card__body p {
+  @apply mt-2 min-h-16 text-xs leading-relaxed text-body;
+}
+.launch-card__body > span {
+  @apply mt-5 flex items-center justify-between border-t border-hairline pt-4 text-[10px] font-medium text-ink;
+}
+.launch-install {
+  @apply grid scroll-mt-24 gap-8 py-16 md:grid-cols-2 md:gap-16 md:py-24;
+}
+.launch-install h2 {
+  @apply mt-4 max-w-sm text-3xl font-medium tracking-tight md:text-4xl;
+}
+.launch-install__description {
+  @apply mt-5 max-w-md text-sm leading-relaxed;
+}
+.launch-install .launch-text-link {
+  @apply mt-6;
+}
+.launch-install__compatibility {
+  @apply mt-5 font-mono text-[9px] leading-relaxed text-muted;
+}
+.launch-install__commands {
+  @apply flex min-w-0 flex-col justify-center;
+}
+.launch-install__commands > p {
+  @apply mt-4 text-xs leading-relaxed text-muted;
+}
+.install-command {
+  @apply overflow-hidden rounded-lg border border-hairline-strong;
+  background: var(--terminal-bg);
+  color: #becfa5;
+}
+.install-command__bar {
+  @apply flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3;
+  border-color: #2c2d2b;
+  color: #a8aaa4;
+}
+.install-command__bar > span,
+.install-command__bar button {
+  @apply inline-flex min-h-7 items-center gap-2 font-mono text-[9px];
+}
+.install-command__bar button {
+  @apply cursor-pointer rounded px-2;
+  background: #2c2d2b;
+  color: #e5e7df;
+}
+.install-command__bar button:hover {
+  background: #393b36;
+}
+.install-command pre {
+  @apply overflow-x-auto px-5 pt-6 text-[10px] leading-loose md:text-[11px];
+}
+.install-command__feedback {
+  @apply min-h-8 px-5 pt-2 pb-3 text-[10px];
+}
+.launch-community {
+  @apply border-t border-hairline py-16 text-center md:py-20;
+}
+.launch-community__mark {
+  @apply mx-auto mb-7 flex h-20 w-20 items-center justify-center rounded-full border border-hairline-strong text-primary;
+}
+.launch-community .launch-eyebrow {
+  @apply justify-center;
+}
+.launch-community h2 {
+  @apply mx-auto mt-4 max-w-xl text-3xl font-medium tracking-tight md:text-4xl;
+}
+.launch-community__description {
+  @apply mx-auto mt-5 mb-7 max-w-md text-sm leading-relaxed;
+}
+.launch-community__license {
+  @apply mt-4 font-mono text-[9px] text-muted;
+}
+@keyframes cursor-blink {
+  50% {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .workbench__cursor {
+    animation: none;
+  }
+  .launch-card,
+  .launch-card__art > svg {
+    transition: none;
+    transform: none;
+  }
+}
