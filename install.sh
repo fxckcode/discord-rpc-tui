@@ -6,6 +6,7 @@ echo "=== Discord RPC TUI Installer ==="
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 INSTALL_DIR="${HOME}/.local/share/discord-rpc-tui"
 BIN_DIR="${INSTALL_DIR}/bin"
+NODE_BIN="$(command -v node)"
 
 # Build
 echo "Building..."
@@ -27,14 +28,47 @@ fi
 cd "$SCRIPT_DIR"
 
 # Create wrapper (points to INSTALL_DIR — survives deleting the clone)
-cat > "$BIN_DIR/rpc-tui" << WRAPPER
-#!/usr/bin/env bash
-set -euo pipefail
-if [ -d "${HOME}/.hermes/node/bin" ]; then
-  export PATH="${HOME}/.hermes/node/bin:\${PATH}"
-fi
+printf '#!/usr/bin/env bash\nset -euo pipefail\nINSTALL_DIR=%q\nINSTALL_NODE=%q\n' "$INSTALL_DIR" "$NODE_BIN" > "$BIN_DIR/rpc-tui"
+cat >> "$BIN_DIR/rpc-tui" << 'WRAPPER'
 cd "$INSTALL_DIR"
-exec node dist/index.js "\$@"
+if [ -x "$INSTALL_NODE" ]; then
+  exec "$INSTALL_NODE" dist/index.js "$@"
+fi
+# Version-manager initialization is optional, not a prerequisite for PATH nodes.
+export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+runtime_node=""
+if [ -s "$NVM_DIR/nvm.sh" ]; then
+  source "$NVM_DIR/nvm.sh" >/dev/null 2>&1 || true
+  if declare -F nvm >/dev/null; then
+    if nvm use --silent default >/dev/null 2>&1 && node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 22 ? 0 : 1)' >/dev/null 2>&1; then
+      runtime_node="$(command -v node)"
+    fi
+  fi
+fi
+# A deleted default alias must not strand other supported installed versions.
+if [ -z "$runtime_node" ]; then
+best_major=0 best_minor=0 best_patch=0
+for candidate in "$NVM_DIR"/versions/node/v*/bin/node; do
+  [ -x "$candidate" ] || continue
+  version="${candidate%/bin/node}"
+  version="${version##*/}"
+  if [[ "$version" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+    major="${BASH_REMATCH[1]}" minor="${BASH_REMATCH[2]}" patch="${BASH_REMATCH[3]}"
+    if (( major >= 22 && (major > best_major || (major == best_major && minor > best_minor) || (major == best_major && minor == best_minor && patch > best_patch)) )); then
+      runtime_node="$candidate"
+      best_major="$major" best_minor="$minor" best_patch="$patch"
+    fi
+  fi
+done
+fi
+if [ -z "$runtime_node" ]; then
+  runtime_node="$(command -v node || true)"
+fi
+if [ -z "$runtime_node" ]; then
+  echo 'RPCraft requires Node.js 22+. Install Node and rerun install.sh.' >&2
+  exit 127
+fi
+exec "$runtime_node" dist/index.js "$@"
 WRAPPER
 chmod +x "$BIN_DIR/rpc-tui"
 echo "Binary installed to: $BIN_DIR/rpc-tui"

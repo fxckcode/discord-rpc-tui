@@ -2,6 +2,7 @@ import { EventEmitter } from 'node:events';
 import { Client } from '@xhayper/discord-rpc';
 import type { ActivityConfig, ConnectionStatus, RepoButtonConfig } from '../types/index.js';
 import { injectRepoButton } from './activity-utils.js';
+import { getIpcPathList } from './ipc-paths.js';
 
 export declare interface RPCManager {
   on(event: 'connected', listener: () => void): this;
@@ -38,10 +39,14 @@ export class RPCManager extends EventEmitter {
   async connect(clientId: string): Promise<void> {
     this.clientId = clientId;
     this.destroyed = false;
+    this.clearReconnectTimer();
     this.setStatus('connecting');
 
     try {
-      this.client = new Client({ clientId, transport: { type: 'ipc' } });
+      this.client = new Client({
+        clientId,
+        transport: { type: 'ipc', pathList: getIpcPathList(process.platform, process.env) },
+      });
 
       this.client.on('ready', () => {
         this.reconnectAttempt = 0;
@@ -129,8 +134,15 @@ export class RPCManager extends EventEmitter {
     }
   }
 
+  private clearReconnectTimer(): void {
+    if (!this.reconnectTimer) return;
+    clearTimeout(this.reconnectTimer);
+    this.reconnectTimer = null;
+  }
+
   private scheduleReconnect(): void {
-    if (this.destroyed) return;
+    // A failed login can both reject and emit "disconnected"; keep a single timer.
+    if (this.destroyed || this.reconnectTimer) return;
 
     const delay = Math.min(
       1000 * Math.pow(2, this.reconnectAttempt),
@@ -142,6 +154,7 @@ export class RPCManager extends EventEmitter {
     this.emit('reconnecting', this.reconnectAttempt);
 
     this.reconnectTimer = setTimeout(async () => {
+      this.reconnectTimer = null;
       if (this.destroyed) return;
       try {
         await this.connect(this.clientId);
@@ -154,10 +167,7 @@ export class RPCManager extends EventEmitter {
   async destroy(): Promise<void> {
     this.destroyed = true;
 
-    if (this.reconnectTimer) {
-      clearTimeout(this.reconnectTimer);
-      this.reconnectTimer = null;
-    }
+    this.clearReconnectTimer();
 
     if (this.client) {
       try {

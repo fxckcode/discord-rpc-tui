@@ -41,6 +41,12 @@ if (command.mode === 'set-activity') {
     await configManager.save(config);
     console.error('[rpc-tui] \u2714 Config updated');
 
+    // The user service exists on Linux only. Elsewhere, restart rpc-tui to apply it.
+    if (process.platform !== 'linux') {
+      console.error('[rpc-tui] Restart rpc-tui to apply it.');
+      process.exit(0);
+    }
+
     // Restart service so it picks up the new activity
     try {
       execSync('systemctl --user is-active discord-rpc-tui 2>/dev/null', { stdio: 'ignore' });
@@ -161,16 +167,11 @@ if (command.mode === 'mcp') {
       repoButtonLabel: config.repoButtonLabel ?? 'View on GitHub',
     });
 
-    rpcManager.on('connected', () => {
-      console.log('[rpc-tui] Connected to Discord');
-      // Set initial activity when connected
-      if (config.profiles.length > 0) {
-        rpcManager.setActivity(config.profiles[0].activity, config.profiles[0].name)
-          .then(() => console.log(`[rpc-tui] Activity set: ${config.profiles[0].name}`))
-          .catch((err) => console.error('[rpc-tui] Failed to set activity:', err.message));
-      }
+    const { startHeadlessRotation } = await import('./core/headless.js');
+    const runner = startHeadlessRotation(config, rpcManager, {
+      info: (message) => console.log(`[rpc-tui] ${message}`),
+      error: (message) => console.error(`[rpc-tui] ${message}`),
     });
-    rpcManager.on('disconnected', () => console.log('[rpc-tui] Disconnected'));
     rpcManager.on('error', (err) => console.error('[rpc-tui] Error:', err.message));
     rpcManager.on('activity-set', (name) => console.log(`[rpc-tui] Activity set: ${name}`));
 
@@ -179,25 +180,21 @@ if (command.mode === 'mcp') {
     discordDetector.startPolling();
 
     // Initial check
-    if (!discordDetector.isDiscordRunning()) {
+    if (discordDetector.getAvailability() === 'closed') {
       console.log('[rpc-tui] Waiting for Discord...');
     }
 
     await rpcManager.connect(config.clientId);
     console.log('[rpc-tui] Service running');
 
-    // Keep alive
-    process.on('SIGINT', async () => {
+    const shutdown = async () => {
+      runner.stop();
       discordDetector.destroy();
       await rpcManager.destroy();
       process.exit(0);
-    });
-
-    process.on('SIGTERM', async () => {
-      discordDetector.destroy();
-      await rpcManager.destroy();
-      process.exit(0);
-    });
+    };
+    process.on('SIGINT', shutdown);
+    process.on('SIGTERM', shutdown);
 
     // Infinite wait
     await new Promise(() => {});

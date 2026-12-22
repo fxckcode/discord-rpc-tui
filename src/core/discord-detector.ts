@@ -1,10 +1,9 @@
-import { accessSync, constants } from 'node:fs';
+import { accessSync, constants, readdirSync } from 'node:fs';
 import { EventEmitter } from 'node:events';
+import { getIpcSocketPaths, WINDOWS_PIPE_DIR } from './ipc-paths.js';
 
-const STATIC_SOCKET_PATHS = [
-  '/tmp/snap.discord/discord-ipc-0',
-  '/tmp/app/com.discordapp.Discord/discord-ipc-0',
-];
+/** `unknown` means this platform gives no way to check, not that Discord is closed. */
+export type DiscordAvailability = 'running' | 'closed' | 'unknown';
 
 export declare interface DiscordDetector {
   on(event: 'discord-on', listener: () => void): this;
@@ -21,22 +20,34 @@ export class DiscordDetector extends EventEmitter {
     this.pollIntervalMs = pollIntervalMs;
   }
 
-  private getSocketPaths(): string[] {
-    const xdgPath = process.env.XDG_RUNTIME_DIR
-      ? `${process.env.XDG_RUNTIME_DIR}/discord-ipc-0`
-      : '/tmp/discord-ipc-0';
-    return [xdgPath, ...STATIC_SOCKET_PATHS];
-  }
-
-  isDiscordRunning(): boolean {
-    return this.getSocketPaths().some((socketPath) => {
+  /** Checks the same IPC locations that RPCManager connects to. */
+  getAvailability(): DiscordAvailability {
+    if (process.platform === 'win32') {
       try {
-        accessSync(socketPath, constants.R_OK);
+        return readdirSync(WINDOWS_PIPE_DIR).some((name) => /^discord-ipc-\d$/.test(name))
+          ? 'running'
+          : 'closed';
+      } catch {
+        return 'unknown';
+      }
+    }
+
+    const paths = getIpcSocketPaths(process.platform, process.env);
+    if (paths.length === 0) return 'unknown';
+
+    const isFound = paths.some((socketPath) => {
+      try {
+        accessSync(socketPath, constants.R_OK | constants.W_OK);
         return true;
       } catch {
         return false;
       }
     });
+    return isFound ? 'running' : 'closed';
+  }
+
+  isDiscordRunning(): boolean {
+    return this.getAvailability() === 'running';
   }
 
   startPolling(): void {

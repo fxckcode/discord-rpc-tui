@@ -28,7 +28,13 @@ const ProfileSchema = z.object({
 
 const ConfigSchema = z.object({
   clientId: z.string().min(1, 'Client ID is required. Create an app at https://discord.com/developers/applications'),
-  transport: z.enum(['ipc', 'websocket']).default('ipc'),
+  transport: z
+    .literal('ipc', {
+      errorMap: () => ({
+        message: 'only "ipc" is supported. Set "transport": "ipc" or remove the line',
+      }),
+    })
+    .default('ipc'),
   profiles: z.array(ProfileSchema).min(1, 'At least one profile is required'),
   rotationInterval: z.number().min(0).default(300),
   showRepoButton: z.boolean().default(true),
@@ -67,6 +73,13 @@ const DEFAULT_CONFIG: Config = {
   repoButtonLabel: 'View on GitHub',
 };
 
+function describeError(error: unknown): string {
+  if (!(error instanceof z.ZodError)) return (error as Error).message;
+  return error.issues
+    .map((issue) => (issue.path.length ? `${issue.path.join('.')}: ${issue.message}` : issue.message))
+    .join('; ');
+}
+
 export class ConfigManager {
   private configPath: string;
 
@@ -88,7 +101,7 @@ export class ConfigManager {
         await this.createDefault();
         return { ...DEFAULT_CONFIG };
       }
-      throw new Error(`Invalid config: ${(error as Error).message}`);
+      throw new Error(`Invalid config in ${this.configPath}: ${describeError(error)}`);
     }
   }
 

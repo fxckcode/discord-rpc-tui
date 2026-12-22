@@ -1,0 +1,15 @@
+{
+  "clientId": "YOUR_CLIENT_ID_HERE",
+  "transport": "ipc",
+  "rotationInterval": 600,
+  "profiles": [
+    {
+      "name": "My Presence",
+      "activity": {
+        "state": "Building something cool",
+        "details": "RPCraft",
+        "type": 0
+      }
+    }
+  ]
+}

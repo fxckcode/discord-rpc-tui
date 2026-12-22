@@ -90,14 +90,16 @@ describe('ConfigManager', () => {
       await expect(manager.save(config)).rejects.toThrow('Client ID is required');
     });
 
-    it('should validate transport is ipc or websocket', async () => {
+    it.each(['websocket', 'tcp'])('should reject the unsupported %s transport', async (transport) => {
       const config = {
         clientId: 'test',
-        transport: 'tcp' as any,
+        transport: transport as any,
         profiles: [{ name: 'P1', activity: { state: 'S1' } }],
         rotationInterval: 0,
       };
-      await expect(manager.save(config)).rejects.toThrow();
+      await expect(manager.save(config)).rejects.toThrow('only \\"ipc\\" is supported');
+      await writeFile(manager.getConfigPath(), JSON.stringify(config));
+      await expect(manager.load()).rejects.toThrow('transport: only "ipc" is supported');
     });
 
     it('should validate profiles is non-empty array', async () => {
@@ -133,7 +135,7 @@ describe('ConfigManager', () => {
     it('should round-trip a full config: save then load', async () => {
       const config = {
         clientId: '123456',
-        transport: 'websocket' as const,
+        transport: 'ipc' as const,
         profiles: [
           { name: 'First', activity: { state: 'Working', details: 'Deep focus', type: 0 as const } },
           { name: 'Second', activity: { state: 'Chilling', type: 3 as const } },
@@ -146,7 +148,7 @@ describe('ConfigManager', () => {
       await manager.save(config);
       const loaded = await manager.load();
       expect(loaded.clientId).toBe('123456');
-      expect(loaded.transport).toBe('websocket');
+      expect(loaded.transport).toBe('ipc');
       expect(loaded.profiles).toHaveLength(2);
       expect(loaded.profiles[0].activity.state).toBe('Working');
       expect(loaded.rotationInterval).toBe(120);
