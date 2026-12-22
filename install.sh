@@ -36,14 +36,17 @@ if [ -x "$INSTALL_NODE" ]; then
 fi
 # Version-manager initialization is optional, not a prerequisite for PATH nodes.
 export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+runtime_node=""
 if [ -s "$NVM_DIR/nvm.sh" ]; then
   source "$NVM_DIR/nvm.sh" >/dev/null 2>&1 || true
   if declare -F nvm >/dev/null; then
-    nvm use --silent default >/dev/null 2>&1 || true
+    if nvm use --silent default >/dev/null 2>&1 && node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 22 ? 0 : 1)' >/dev/null 2>&1; then
+      runtime_node="$(command -v node)"
+    fi
   fi
 fi
 # A deleted default alias must not strand other supported installed versions.
-runtime_node=""
+if [ -z "$runtime_node" ]; then
 best_major=0 best_minor=0 best_patch=0
 for candidate in "$NVM_DIR"/versions/node/v*/bin/node; do
   [ -x "$candidate" ] || continue
@@ -57,6 +60,7 @@ for candidate in "$NVM_DIR"/versions/node/v*/bin/node; do
     fi
   fi
 done
+fi
 if [ -z "$runtime_node" ]; then
   runtime_node="$(command -v node || true)"
 fi

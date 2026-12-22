@@ -168,4 +168,20 @@ describe.runIf(process.platform === "linux")("source installer", () => {
       }),
     ).toBe("path-node\n");
   });
+
+  it("honors a supported nvm default even when a newer release is installed", () => {
+    const { userHome, mockBin, installDir } = installFixture();
+    rmSync(join(mockBin, "node"));
+    const nvmDir = join(userHome, ".nvm");
+    for (const version of ["v22.1.0", "v24.2.0"]) {
+      const bin = join(nvmDir, "versions/node", version, "bin");
+      mkdirSync(bin, { recursive: true });
+      writeFileSync(join(bin, "node"), `#!/bin/bash\necho ${version}\n`, { mode: 0o755 });
+    }
+    const defaultBin = join(nvmDir, "versions/node/v22.1.0/bin");
+    writeFileSync(join(nvmDir, "nvm.sh"), `nvm() { export PATH="${defaultBin}:$PATH"; return 0; }\n`);
+    expect(execFileSync(join(installDir, "bin/rpc-tui"), ["--help"], {
+      env: { HOME: userHome, PATH: "/usr/bin:/bin" }, encoding: "utf8",
+    })).toBe("v22.1.0\n");
+  });
 });
