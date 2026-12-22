@@ -6,6 +6,7 @@ echo "=== Discord RPC TUI Installer ==="
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
 INSTALL_DIR="${HOME}/.local/share/discord-rpc-tui"
 BIN_DIR="${INSTALL_DIR}/bin"
+NODE_BIN="$(command -v node)"
 
 # Build
 echo "Building..."
@@ -34,7 +35,7 @@ if [ -d "${HOME}/.hermes/node/bin" ]; then
   export PATH="${HOME}/.hermes/node/bin:\${PATH}"
 fi
 cd "$INSTALL_DIR"
-exec node dist/index.js "\$@"
+exec "$NODE_BIN" dist/index.js "\$@"
 WRAPPER
 chmod +x "$BIN_DIR/rpc-tui"
 echo "Binary installed to: $BIN_DIR/rpc-tui"

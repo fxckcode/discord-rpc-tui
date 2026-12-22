@@ -54,14 +54,14 @@ export const landingMessages = {
     eyebrow: "FROM CLONE TO PRESENCE",
     title: "Your next side quest starts here.",
     description:
-      "Bring a terminal, Node.js 20.11+, pnpm, and the Discord desktop app. Start with the source. Keep control of your config.",
+      "Bring a terminal, Node.js 22+, pnpm, and the Discord desktop app. Start with the source. Keep control of your config.",
     terminal: "Install from source · Bash",
     command:
-      "git clone https://github.com/fxckcode/discord-rpc-tui.git\ncd discord-rpc-tui\npnpm install\nbash install.sh",
+      "git clone https://github.com/fxckcode/discord-rpc-tui.git\ncd discord-rpc-tui\npnpm install\nmkdir -p ~/.config/discord-rpc-tui\ncp -n config.example.json ~/.config/discord-rpc-tui/config.json\n# Set your Discord application's Client ID before installing\n${EDITOR:-nano} ~/.config/discord-rpc-tui/config.json\nbash install.sh",
     copy: "Copy install commands",
     copied: "Copied!",
     failed: "Couldn’t copy. Select the commands below.",
-    next: "Then add your Discord application’s Client ID and start rpc-tui.",
+    next: "Create an application in the Discord Developer Portal, then replace the sample Client ID before running the installer. Keep Discord desktop open when starting rpc-tui.",
     docs: "Follow the setup guide",
     compatibility: "Bash installer · Optional systemd auto-start on Linux",
   },

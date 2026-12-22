@@ -1,14 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { ArrowUpRight, Github, Menu, X } from "lucide-react";
 import { Logo } from "@/components/layout/logo";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
+import { useMobileNavigation } from "@/components/layout/use-mobile-navigation";
 import { site } from "@/config/site";
 
 export function Nav() {
-  const [isMobileOpen, setIsMobileOpen] = useState(false);
+  const { isMobileOpen, setIsMobileOpen, triggerRef } = useMobileNavigation();
   return (
     <header className="site-header">
       <nav className="site-nav container-wide" aria-label="Main navigation">
@@ -36,12 +36,13 @@ export function Nav() {
             <ArrowUpRight size={14} aria-hidden="true" />
           </Link>
           <button
+            ref={triggerRef}
             type="button"
             className="site-nav__toggle"
             onClick={() => setIsMobileOpen(!isMobileOpen)}
             aria-expanded={isMobileOpen}
             aria-controls="mobile-navigation"
-            aria-label={site.menu}
+            aria-label={isMobileOpen ? site.menuClose : site.menu}
           >
             {isMobileOpen ? <X size={20} /> : <Menu size={20} />}
           </button>

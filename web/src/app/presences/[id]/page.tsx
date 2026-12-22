@@ -1,44 +1,51 @@
-import Link from 'next/link';
-import { notFound } from 'next/navigation';
-import { presences, getPresenceById } from '@/data/presences';
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { presences, getPresenceById } from "@/data/presences";
 import {
   ACTIVITY_TYPE_LABELS,
   ACTIVITY_TYPE_COLORS,
-  type ActivityType
-} from '@/types';
-import { ApplyCommand } from '@/components/presences/apply-command';
+  type ActivityType,
+} from "@/types";
+import { ApplyCommand } from "@/components/presences/apply-command";
+import { site } from "@/config/site";
 
 export function generateStaticParams() {
-  return presences.map(p => ({
-    id: p.id
+  return presences.map((p) => ({
+    id: p.id,
   }));
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ id: string }> }) {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const { id } = await params;
   const presence = getPresenceById(id);
-  if (!presence) return { title: 'Presence Not Found' };
+  if (!presence) return { title: "Presence Not Found" };
   return {
     title: `${presence.name} — Presence Gallery`,
-    description: presence.description || `Apply the "${presence.name}" Discord Rich Presence to your profile. ${presence.activity.state || ''}`,
+    description:
+      presence.description ||
+      `Apply the "${presence.name}" Discord Rich Presence to your profile. ${presence.activity.state || ""}`,
     alternates: {
       canonical: `/presences/${presence.id}`,
     },
     openGraph: {
       title: `${presence.name} — RPCraft`,
       description: presence.description,
-      images: [{ url: '/og.svg', width: 512, height: 512 }],
+      images: [site.socialImage],
     },
     twitter: {
       title: `${presence.name} — RPCraft`,
       description: presence.description,
-      images: ['/og.svg'],
+      images: [site.socialImage.url],
     },
   };
 }
 
 export default async function PresenceDetailPage({
-  params
+  params,
 }: {
   params: Promise<{ id: string }>;
 }) {
@@ -55,12 +62,22 @@ export default async function PresenceDetailPage({
     ACTIVITY_TYPE_COLORS[presence.activity.type as ActivityType];
 
   const breadcrumbJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://rpcraft.cloud/' },
-      { '@type': 'ListItem', position: 2, name: 'Presence Gallery', item: 'https://rpcraft.cloud/presences' },
-      { '@type': 'ListItem', position: 3, name: presence.activity.name || presence.name, item: `https://rpcraft.cloud/presences/${presence.id}` },
+      { "@type": "ListItem", position: 1, name: "Home", item: `${site.url}/` },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Presence Gallery",
+        item: `${site.url}/presences`,
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: presence.activity.name || presence.name,
+        item: `${site.url}/presences/${presence.id}`,
+      },
     ],
   };
 
@@ -69,7 +86,7 @@ export default async function PresenceDetailPage({
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbJsonLd)
+          __html: JSON.stringify(breadcrumbJsonLd),
         }}
       />
       <div className="container-wide section-padding">
@@ -123,7 +140,7 @@ export default async function PresenceDetailPage({
                       className="inline-flex items-center rounded-full px-3 py-1 text-[11px] font-semibold tracking-wider uppercase"
                       style={{
                         backgroundColor: `color-mix(in srgb, ${typeColor} 20%, transparent)`,
-                        color: 'var(--ink)'
+                        color: "var(--ink)",
                       }}
                     >
                       {typeLabel}
@@ -182,7 +199,7 @@ export default async function PresenceDetailPage({
                             >
                               {btn.label}
                             </a>
-                          )
+                          ),
                         )}
                       </div>
                     </div>
@@ -218,7 +235,7 @@ export default async function PresenceDetailPage({
                       1
                     </span>
                     <p className="text-muted text-xs leading-relaxed">
-                      Ensure{' '}
+                      Ensure{" "}
                       <a
                         href="https://github.com/fxckcode/discord-rpc-tui"
                         target="_blank"
@@ -226,8 +243,9 @@ export default async function PresenceDetailPage({
                         className="text-ink underline underline-offset-2"
                       >
                         discord-rpc-tui
-                      </a>{' '}
-                      is running in MCP mode
+                      </a>{" "}
+                      is installed with a configured Client ID and Discord
+                      desktop is open. No MCP server is needed.
                     </p>
                   </div>
                   <div className="flex gap-3">
@@ -243,7 +261,8 @@ export default async function PresenceDetailPage({
                       3
                     </span>
                     <p className="text-muted text-xs leading-relaxed">
-                      Your Discord presence updates instantly
+                      The command saves your config and restarts the Linux
+                      service. Without systemd, restart the TUI to apply it.
                     </p>
                   </div>
                 </div>
@@ -253,7 +272,7 @@ export default async function PresenceDetailPage({
               <div className="hairline-top mt-5 pt-5">
                 <p className="caption-uppercase text-muted mb-3">Tags</p>
                 <div className="flex flex-wrap gap-1.5">
-                  {presence.tags.map(tag => (
+                  {presence.tags.map((tag) => (
                     <span
                       key={tag}
                       className="bg-surface-strong text-muted inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-medium"

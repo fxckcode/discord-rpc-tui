@@ -27,12 +27,11 @@ const jetbrainsMono = JetBrains_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "RPCraft — Craft your Discord Presence",
+    default: site.title,
     template: "%s — RPCraft",
   },
-  description:
-    "Your Discord presence, on your terms. An open-source Rich Presence toolkit with a terminal UI, curated gallery, profile rotation, and MCP server.",
-  metadataBase: new URL("https://rpcraft.cloud"),
+  description: site.description,
+  metadataBase: new URL(site.url),
   applicationName: "RPCraft",
   keywords: [
     "rpcraft",
@@ -60,17 +59,15 @@ export const metadata: Metadata = {
     type: "website",
     locale: "en_US",
     siteName: "RPCraft",
-    title: "RPCraft — Craft your Discord Presence",
-    description:
-      "Browse and apply beautiful Rich Presences to your Discord profile with a single terminal command.",
-    images: [{ url: "/og.svg", width: 512, height: 512 }],
+    title: site.title,
+    description: site.description,
+    images: [site.socialImage],
   },
   twitter: {
     card: "summary_large_image",
-    title: "RPCraft — Craft your Discord Presence",
-    description:
-      "Browse and apply beautiful Rich Presences to your Discord profile with a single terminal command.",
-    images: ["/og.svg"],
+    title: site.title,
+    description: site.description,
+    images: [site.socialImage.url],
   },
 };
 
@@ -93,9 +90,8 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "WebSite",
               name: "RPCraft",
-              url: "https://rpcraft.cloud",
-              description:
-                "Browse and apply beautiful Rich Presences to your Discord profile with a single terminal command.",
+              url: site.url,
+              description: site.description,
               applicationCategory: "Multimedia",
               operatingSystem: "Linux, macOS, Windows",
             }),
@@ -108,9 +104,8 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "SoftwareApplication",
               name: "RPCraft",
-              url: "https://rpcraft.cloud",
-              description:
-                "Craft your Discord Presence. CLI, TUI, web gallery, and MCP server for Discord Rich Presence.",
+              url: site.url,
+              description: site.description,
               applicationCategory: "UtilitiesApplication",
               operatingSystem: "Linux, macOS, Windows",
               offers: {
@@ -128,8 +123,8 @@ export default function RootLayout({
               "@context": "https://schema.org",
               "@type": "Organization",
               name: "RPCraft",
-              url: "https://rpcraft.cloud",
-              logo: "https://rpcraft.cloud/icon.svg",
+              url: site.url,
+              logo: `${site.url}/icon.svg`,
               sameAs: [
                 "https://github.com/fxckcode/discord-rpc-tui",
                 "https://linktree.diegoduran.site/",

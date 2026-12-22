@@ -27,13 +27,13 @@
     "prepublishOnly": "pnpm build"
   },
   "engines": {
-    "node": ">=20.11.0"
+    "node": ">=22.0.0"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/fxckcode/discord-rpc-tui.git"
   },
-  "homepage": "https://rpcraft.cloud",
+  "homepage": "https://www.rpcraft.cloud",
   "bugs": {
     "url": "https://github.com/fxckcode/discord-rpc-tui/issues"
   },

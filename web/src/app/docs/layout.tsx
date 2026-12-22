@@ -1,16 +1,18 @@
-import type { Metadata } from 'next';
+import type { Metadata } from "next";
+import { site } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: 'Documentation',
+  title: "Documentation",
   description:
-    'Complete guide to RPCraft — install, configure, and apply beautiful Discord Rich Presences with one terminal command.',
+    "Complete guide to RPCraft — install, configure, and apply beautiful Discord Rich Presences with one terminal command.",
   alternates: {
-    canonical: '/docs',
+    canonical: "/docs",
   },
   openGraph: {
-    title: 'Documentation — RPCraft',
+    images: [site.socialImage],
+    title: "Documentation — RPCraft",
     description:
-      'Complete guide to RPCraft — install, configure, and apply beautiful Discord Rich Presences with one terminal command.',
+      "Complete guide to RPCraft — install, configure, and apply beautiful Discord Rich Presences with one terminal command.",
   },
 };
 

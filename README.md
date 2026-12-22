@@ -8,12 +8,14 @@
 - 🔄 **Activity Rotation** — set multiple profiles that rotate automatically
 - 🔗 **Auto-reconnect** — survives Discord restarts with exponential backoff
 - 📋 **Rich Presence** — state, details, timestamps, buttons (max 2), images via asset keys or external URLs (static PNG/JPEG — Discord CDN strips GIF animation)
-- 🌐 **Presence Gallery** — browse and apply beautiful presences at [rpcraft.sh](https://rpcraft.sh)
+- 🌐 **Presence Gallery** — browse and apply beautiful presences at [www.rpcraft.cloud](https://www.rpcraft.cloud/presences)
 - 🤖 **MCP Server** — Model Context Protocol server for agent CLI integration (Hermes Agent, Claude Code, Codex CLI)
 - ⚙️ **Configurable** — JSON config at `~/.config/rpcraft/config.json`
 - 🚀 **Auto-start** — systemd user service
 
 ## Quick Start
+
+Requires Node.js 22+, pnpm, Bash, and the Discord desktop app.
 
 ### 1. Install
 
@@ -21,12 +23,13 @@
 git clone https://github.com/fxckcode/discord-rpc-tui.git
 cd discord-rpc-tui
 pnpm install
-bash install.sh
+mkdir -p ~/.config/discord-rpc-tui
+cp -n config.example.json ~/.config/discord-rpc-tui/config.json
 ```
 
 ### 2. Configure
 
-Edit `~/.config/rpcraft/config.json`:
+Edit `~/.config/discord-rpc-tui/config.json` before running the installer:
 
 ```json
 {
@@ -55,11 +58,14 @@ Edit `~/.config/rpcraft/config.json`:
 ### 4. Run
 
 ```bash
+# Install after saving your Discord Client ID (offers optional Linux service setup)
+bash install.sh
+
 # Run manually (TUI)
-~/.local/share/rpcraft/bin/rpc-tui
+~/.local/share/discord-rpc-tui/bin/rpc-tui
 
 # Or as a service (auto-start)
-systemctl --user start rpcraft
+systemctl --user start discord-rpc-tui
 ```
 
 ## Keybindings
@@ -75,9 +81,9 @@ systemctl --user start rpcraft
 
 Browse a curated gallery of Rich Presences and apply them with one click:
 
-👉 **[rpcraft.sh](https://rpcraft.sh)**
+👉 **[www.rpcraft.cloud/presences](https://www.rpcraft.cloud/presences)**
 
-Each presence includes ready-to-use config snippets for your `~/.config/rpcraft/config.json`.
+Each presence includes ready-to-use config snippets for your `~/.config/discord-rpc-tui/config.json`.
 
 ## MCP Server
 

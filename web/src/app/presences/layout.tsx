@@ -1,16 +1,18 @@
-import type { Metadata } from 'next';
+import type { Metadata } from "next";
+import { site } from "@/config/site";
 
 export const metadata: Metadata = {
-  title: 'Presence Gallery',
+  title: "Presence Gallery",
   description:
-    'Browse 15 curated Discord Rich Presences across Coding, Music, Gaming, Creative, and Social categories. Copy and apply with one terminal command.',
+    "Browse 15 curated Discord Rich Presences across Coding, Music, Gaming, Creative, and Social categories. Copy and apply with one terminal command.",
   alternates: {
-    canonical: '/presences',
+    canonical: "/presences",
   },
   openGraph: {
-    title: 'Presence Gallery — RPCraft',
+    images: [site.socialImage],
+    title: "Presence Gallery — RPCraft",
     description:
-      'Browse 15 curated Discord Rich Presences across Coding, Music, Gaming, Creative, and Social categories.',
+      "Browse 15 curated Discord Rich Presences across Coding, Music, Gaming, Creative, and Social categories.",
   },
 };
 

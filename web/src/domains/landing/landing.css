@@ -409,9 +409,10 @@
   .workbench__cursor {
     animation: none;
   }
-  .launch-card,
-  .launch-card__art > svg {
+  .launch-card:hover,
+  .launch-card:hover .launch-card__art > svg {
     transition: none;
     transform: none;
+    translate: none;
   }
 }
