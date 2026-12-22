@@ -22,18 +22,18 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:web": "cd web && pnpm test",
-    "version": "node -p \"require('./package.json').version\"",
-    "prepublishOnly": "pnpm build"
+    "prepublishOnly": "pnpm typecheck && pnpm test && pnpm build",
+    "smoke": "node scripts/smoke-pack.mjs",
+    "lint:web": "cd web && pnpm lint"
   },
   "engines": {
-    "node": ">=20.11.0"
+    "node": ">=22.0.0"
   },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/fxckcode/discord-rpc-tui.git"
   },
-  "homepage": "https://rpcraft.cloud",
+  "homepage": "https://www.rpcraft.cloud",
   "bugs": {
     "url": "https://github.com/fxckcode/discord-rpc-tui/issues"
   },
@@ -67,5 +67,9 @@
     "model-context-protocol"
   ],
   "author": "fxckcode",
-  "license": "MIT"
+  "license": "MIT",
+  "packageManager": "pnpm@10.29.3",
+  "publishConfig": {
+    "access": "public"
+  }
 }
