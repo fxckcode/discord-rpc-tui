@@ -1,114 +1,102 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, useEffect } from 'react';
-import { Logo } from '@/components/layout/logo';
-import { ThemeToggle } from '@/components/layout/theme-toggle';
+import { usePathname } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { Icon } from '@/components/atoms/icon';
+import { Mark } from '@/components/atoms/mark';
+import { commonMessages } from '@/config/messages';
+import { siteConfig } from '@/config/site';
+import { cn } from '@/lib/cn';
 
-const navLinks = [
-  { label: 'Gallery', href: '/presences' },
-  { label: 'Docs', href: '/docs' }
-];
+const { navigation } = commonMessages;
 
-export function Nav() {
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+/** Hides the bar on the way down, shows it on the way up, and finds the section in view. */
+function useScrollState(pathname: string) {
+  const [isHidden, setIsHidden] = useState(false);
+  const [section, setSection] = useState('');
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 10);
-    handleScroll();
+    let last = window.scrollY;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      if (Math.abs(y - last) > 6) {
+        setIsHidden(y > 500 && y > last);
+        last = y;
+      }
+      const middle = window.innerHeight * 0.45;
+      const current = navigation.links.find(({ section: id }) => {
+        const box = id ? document.getElementById(id)?.getBoundingClientRect() : null;
+        return box && box.top < middle && box.bottom > middle;
+      });
+      setSection(current?.section ?? '');
+    };
+    const handleScroll = () => {
+      frame ||= requestAnimationFrame(update);
+    };
+    update();
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, [pathname]);
+
+  return { isHidden, section };
+}
+
+export function Nav() {
+  const pathname = usePathname();
+  const { isHidden, section } = useScrollState(pathname);
+  const [isOpen, setIsOpen] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKey = (event: KeyboardEvent) => event.key === 'Escape' && setIsOpen(false);
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [isOpen]);
+
+  const isCurrent = (href: string, id: string) =>
+    pathname === '/' ? id !== '' && id === section : pathname.startsWith(href);
 
   return (
-    <header
-      className={`sticky top-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? 'backdrop-blur-xl bg-canvas/70 border-b border-hairline'
-          : 'hairline-bottom bg-canvas'
-      }`}
-    >
-      <nav className="container-wide flex h-16 items-center justify-between">
-        {/* Brand */}
-        <Logo />
-
-        {/* Desktop nav */}
-        <div className="hidden items-center gap-6 md:flex">
-          {navLinks.map(link => (
+    <header className={cn('nav', isHidden && !isOpen && 'nav--hidden')}>
+      <nav className="nav__inner" aria-label={navigation.label}>
+        <Link href="/" className="nav__brand" onClick={() => setIsOpen(false)}>
+          <Mark />
+          {siteConfig.name}
+        </Link>
+        <div id="nav-links" className={cn('nav__links', isOpen && 'nav__links--open')}>
+          {navigation.links.map(({ label, href, section: id }) => (
             <Link
-              key={link.href}
-              href={link.href}
-              className="nav-link no-underline"
+              key={href}
+              href={href}
+              className="nav__link"
+              aria-current={isCurrent(href, id) ? 'true' : undefined}
+              onClick={() => setIsOpen(false)}
             >
-              {link.label}
+              {label}
             </Link>
           ))}
-          <Link href="/presences" className="btn-primary no-underline">
-            Browse Presences
-          </Link>
-          <ThemeToggle />
         </div>
-
-        {/* Mobile hamburger + theme toggle */}
-        <div className="flex items-center gap-3 md:hidden">
-          <ThemeToggle />
-          <button
-            className="flex items-center justify-center"
-            onClick={() => setMobileOpen(!mobileOpen)}
-            aria-label="Toggle menu"
-            type="button"
-          >
-            <svg
-              width="24"
-              height="24"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            >
-              {mobileOpen ? (
-                <>
-                  <line x1="18" y1="6" x2="6" y2="18" />
-                  <line x1="6" y1="6" x2="18" y2="18" />
-                </>
-              ) : (
-                <>
-                  <line x1="3" y1="6" x2="21" y2="6" />
-                  <line x1="3" y1="12" x2="21" y2="12" />
-                  <line x1="3" y1="18" x2="21" y2="18" />
-                </>
-              )}
-            </svg>
-          </button>
-        </div>
+        <a href={siteConfig.repository} className="btn btn--quiet nav__star">
+          {navigation.star}
+        </a>
+        <button
+          type="button"
+          className="round-btn nav__toggle"
+          aria-label={navigation.menu}
+          aria-expanded={isOpen}
+          aria-controls="nav-links"
+          onClick={() => setIsOpen(!isOpen)}
+        >
+          <Icon name={isOpen ? 'close' : 'menu'} />
+        </button>
       </nav>
-
-      {/* Mobile menu */}
-      {mobileOpen && (
-        <div className="border-t border-hairline bg-canvas px-6 pt-4 pb-6 md:hidden">
-          <div className="flex flex-col gap-4">
-            {navLinks.map(link => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="nav-link no-underline"
-                onClick={() => setMobileOpen(false)}
-              >
-                {link.label}
-              </Link>
-            ))}
-            <Link
-              href="/presences"
-              className="btn-primary no-underline"
-              onClick={() => setMobileOpen(false)}
-            >
-              Browse Presences
-            </Link>
-          </div>
-        </div>
-      )}
+      <div className="nav__progress" aria-hidden />
     </header>
   );
 }

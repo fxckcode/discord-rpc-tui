@@ -1,0 +1,116 @@
+.docs {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 760px);
+  gap: 72px;
+}
+.docs__nav {
+  position: sticky;
+  top: 96px;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+}
+.docs__nav a {
+  padding: 7px 0;
+  color: var(--text-faint);
+  text-decoration: none;
+}
+.docs__nav a:hover {
+  color: #fff;
+}
+.docs__body > .lead {
+  margin: 20px 0 0;
+}
+.docs__section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 88px;
+  scroll-margin-top: 96px;
+  color: var(--text-soft);
+}
+.docs__section h2 {
+  font-size: clamp(30px, 3.4vw, 42px);
+  color: var(--text);
+}
+.docs__section h3 {
+  margin-top: 14px;
+  font-family: inherit;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--text);
+}
+.docs__section p,
+.docs__section ol {
+  margin: 0;
+}
+.docs__section ol {
+  display: grid;
+  gap: 10px;
+  padding-left: 22px;
+  list-style: decimal;
+}
+.docs__section strong {
+  font-weight: 600;
+  color: var(--text);
+}
+.docs__section :not(pre) > code {
+  font-size: 0.86em;
+  color: #c9c6ff;
+  overflow-wrap: anywhere;
+}
+.docs__code {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 18px 18px 18px 22px;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.docs__code pre {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 0;
+  font-size: 15px;
+  color: var(--text);
+}
+.docs__code .btn {
+  min-height: 40px;
+  padding: 0 14px;
+  font-size: 15px;
+}
+.docs__table {
+  overflow-x: auto;
+}
+.docs__table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 16px;
+}
+.docs__table th,
+.docs__table td {
+  padding: 13px 20px 13px 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+.docs__table th {
+  font-weight: 500;
+  color: var(--text-faint);
+}
+.docs__agent {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@media (max-width: 900px) {
+  .docs {
+    display: block;
+  }
+  .docs__nav {
+    display: none;
+  }
+}

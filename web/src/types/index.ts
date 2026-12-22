@@ -7,11 +7,21 @@ export interface ActivityConfig {
   startTimestamp?: boolean | number;
   endTimestamp?: number;
   type: ActivityType;
+  /** Name of an image uploaded to your own Discord application. */
   largeImageKey?: string;
+  /** Public HTTPS address of an image. Works with any application. */
+  largeImageUrl?: string;
   largeImageText?: string;
   smallImageKey?: string;
+  smallImageUrl?: string;
   smallImageText?: string;
   buttons?: { label: string; url: string }[];
+}
+
+/** Flat artwork on a 96 by 96 grid. Shapes are painted in order. */
+export interface PresenceArt {
+  background: string;
+  shapes: { fill: string; path: string }[];
 }
 
 export interface Presence {
@@ -20,23 +30,16 @@ export interface Presence {
   description: string;
   category: string;
   activity: ActivityConfig;
+  art: PresenceArt;
   tags: string[];
-  clientId: string;
   featured?: boolean;
 }
 
-export const ACTIVITY_TYPE_LABELS: Record<ActivityType, string> = {
+/** How Discord words each activity type above the name. */
+export const ACTIVITY_VERBS: Record<ActivityType, string> = {
   0: 'Playing',
   1: 'Streaming',
-  2: 'Listening',
+  2: 'Listening to',
   3: 'Watching',
-  5: 'Competing'
-};
-
-export const ACTIVITY_TYPE_COLORS: Record<ActivityType, string> = {
-  0: 'var(--timeline-grep)',
-  1: 'var(--timeline-edit)',
-  2: 'var(--timeline-read)',
-  3: 'var(--timeline-thinking)',
-  5: 'var(--timeline-done)'
+  5: 'Competing in'
 };
