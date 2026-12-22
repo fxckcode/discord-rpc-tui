@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import {
   cpSync,
+  existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
@@ -18,7 +19,16 @@ afterEach(() => {
     rmSync(fixture, { recursive: true, force: true });
 });
 
-function installFixture() {
+interface InstallOptions {
+  args?: string[];
+  input?: string;
+  pnpm?: string;
+  systemctl?: string;
+}
+
+const BUILD = 'if [ "${1:-}" = build ]; then mkdir -p dist; echo "// built" > dist/index.js; fi';
+
+function installFixture({ args = [], input = "n\nn\n", pnpm = BUILD, systemctl = "" }: InstallOptions = {}) {
   const fixture = mkdtempSync(join(tmpdir(), "rpcraft-install-"));
   fixtures.push(fixture);
   const clone = join(fixture, "clone");
@@ -32,6 +42,7 @@ function installFixture() {
     "install.sh",
     "package.json",
     "pnpm-lock.yaml",
+    "pnpm-workspace.yaml",
     "systemd/discord-rpc-tui.service",
   ]) {
     cpSync(resolve(file), join(clone, file));
@@ -46,16 +57,14 @@ function installFixture() {
       mode: 0o755,
     });
   }
-  mock(
-    "pnpm",
-    'if [ "${1:-}" = build ]; then mkdir -p dist; echo "// built" > dist/index.js; fi',
-  );
+  mock("pnpm", pnpm);
   mock("node", 'printf "%s\\n" "$PWD" "$@"');
-  mock("systemctl", 'printf "%s\\n" "$*" >> "$HOME/systemctl.log"');
+  mock("systemctl", 'printf "%s\\n" "$*" >> "$HOME/systemctl.log"\n' + systemctl);
   mock("uname", "echo Linux");
-  execFileSync("bash", [join(clone, "install.sh")], {
+  const result = spawnSync("bash", [join(clone, "install.sh"), ...args], {
     cwd: clone,
-    input: "n\nn\n",
+    encoding: "utf8",
+    input,
     env: {
       ...process.env,
       HOME: userHome,
@@ -64,7 +73,7 @@ function installFixture() {
     },
   });
   const installDir = join(userHome, ".local/share/discord-rpc-tui");
-  return { clone, userHome, mockBin, configDir, config, installDir };
+  return { clone, userHome, mockBin, configDir, config, installDir, result };
 }
 
 describe.runIf(process.platform === "linux")("source installer", () => {
@@ -183,5 +192,47 @@ describe.runIf(process.platform === "linux")("source installer", () => {
     expect(execFileSync(join(installDir, "bin/rpc-tui"), ["--help"], {
       env: { HOME: userHome, PATH: "/usr/bin:/bin" }, encoding: "utf8",
     })).toBe("v22.1.0\n");
+  });
+
+  it("starts the installed CLI from the unit, under a home directory of its own", () => {
+    const { clone, userHome, installDir } = installFixture();
+    rmSync(clone, { recursive: true });
+    const unit = readFileSync(join(userHome, ".config/systemd/user/discord-rpc-tui.service"), "utf8");
+    const execStart = unit.match(/^ExecStart=(.+)$/m)?.[1].replace("%h", userHome) ?? "";
+    // The mocked node prints its working directory and arguments.
+    expect(execFileSync(execStart, { env: { HOME: userHome, PATH: "/usr/bin:/bin" }, encoding: "utf8" }))
+      .toBe(`${installDir}\ndist/index.js\n`);
+  });
+
+  it("installs a usable CLI without touching systemd when --no-service is passed", () => {
+    const { userHome, installDir, result } = installFixture({ args: ["--no-service"], input: "" });
+    expect(result.status).toBe(0);
+    expect(existsSync(join(userHome, "systemctl.log"))).toBe(false);
+    expect(existsSync(join(userHome, ".config/systemd"))).toBe(false);
+    expect(existsSync(join(installDir, "bin/rpc-tui"))).toBe(true);
+    expect(result.stdout).toContain("Service skipped");
+  });
+
+  it("does not enable or start the service when there is nobody to answer", () => {
+    const { userHome, result } = installFixture({ input: "" });
+    expect(result.status).toBe(0);
+    expect(readFileSync(join(userHome, "systemctl.log"), "utf8")).toBe("--user daemon-reload\n");
+  });
+
+  it("fails and says so when the production dependencies cannot be installed", () => {
+    const { result } = installFixture({
+      pnpm: `${BUILD}\ncase " $* " in *" --prod "*) echo "registry unreachable" >&2; exit 1 ;; esac`,
+    });
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain("registry unreachable");
+    expect(result.stderr).toContain("Could not install the production dependencies");
+    expect(result.stdout).not.toContain("Installation complete");
+  });
+
+  it("keeps the CLI and warns when the service cannot be set up", () => {
+    const { result, installDir } = installFixture({ systemctl: "exit 1" });
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain("the service could not be set up");
+    expect(existsSync(join(installDir, "bin/rpc-tui"))).toBe(true);
   });
 });
