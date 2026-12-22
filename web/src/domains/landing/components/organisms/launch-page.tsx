@@ -152,6 +152,7 @@ export function LaunchPage() {
       </section>
       <section
         id="get-started"
+        tabIndex={-1}
         className="launch-install container-wide"
         aria-labelledby="install-title"
       >
