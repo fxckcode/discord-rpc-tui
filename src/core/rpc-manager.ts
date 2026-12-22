@@ -96,25 +96,15 @@ export class RPCManager extends EventEmitter {
       rpcActivity.endTimestamp = finalActivity.endTimestamp;
     }
 
-    // Assets
-    // largeImageKey: uploaded asset name from Dev Portal (static images only)
-    // largeImageUrl: external URL (static PNG/JPEG only — Discord CDN strips GIF animation)
-    // Discord RPC uses mp:external/ prefix in large_image for external URLs
-    // Both large_image (mp:external/URL) and large_url (raw URL) are required
-    if (finalActivity.largeImageUrl) {
-      rpcActivity.largeImageKey = `mp:external/${finalActivity.largeImageUrl}`;
-      rpcActivity.largeImageUrl = finalActivity.largeImageUrl;
-    } else if (finalActivity.largeImageKey) {
-      rpcActivity.largeImageKey = finalActivity.largeImageKey;
-    }
+    // Discord's large_image and small_image take an uploaded asset name or an
+    // external URL as is. large_url is a different field: the link that opens
+    // when someone clicks the image, so the picture must not go there.
+    const largeImage = finalActivity.largeImageUrl ?? finalActivity.largeImageKey;
+    if (largeImage) rpcActivity.largeImageKey = largeImage;
     if (finalActivity.largeImageText) rpcActivity.largeImageText = finalActivity.largeImageText;
 
-    if (finalActivity.smallImageUrl) {
-      rpcActivity.smallImageKey = `mp:external/${finalActivity.smallImageUrl}`;
-      rpcActivity.smallImageUrl = finalActivity.smallImageUrl;
-    } else if (finalActivity.smallImageKey) {
-      rpcActivity.smallImageKey = finalActivity.smallImageKey;
-    }
+    const smallImage = finalActivity.smallImageUrl ?? finalActivity.smallImageKey;
+    if (smallImage) rpcActivity.smallImageKey = smallImage;
     if (finalActivity.smallImageText) rpcActivity.smallImageText = finalActivity.smallImageText;
 
     // Buttons (max 2)

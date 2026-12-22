@@ -172,14 +172,15 @@ describe('RPCManager', () => {
     expect(activitySpy).toHaveBeenCalledWith('TestProfile');
   });
 
-  it('should use mp:external/ prefix for largeImageUrl', async () => {
+  it('should send largeImageUrl as the image, not as the click link', async () => {
     await connectAndEmitReady();
     await manager.setActivity({
       state: 'test',
       largeImageUrl: 'https://example.com/image.png',
     });
     const args = currentClient!.user.setActivity.mock.calls[0][0];
-    expect(args.largeImageKey).toBe('mp:external/https://example.com/image.png');
+    expect(args.largeImageKey).toBe('https://example.com/image.png');
+    expect(args.largeImageUrl).toBeUndefined();
   });
 
   it('should pass largeImageKey as-is for asset names', async () => {
@@ -192,7 +193,7 @@ describe('RPCManager', () => {
     expect(args.largeImageKey).toBe('my_uploaded_asset');
   });
 
-  it('should prefer largeImageUrl with mp:external prefix when both set', async () => {
+  it('should prefer largeImageUrl when both are set', async () => {
     await connectAndEmitReady();
     await manager.setActivity({
       state: 'test',
@@ -200,17 +201,17 @@ describe('RPCManager', () => {
       largeImageUrl: 'https://example.com/image.png',
     });
     const args = currentClient!.user.setActivity.mock.calls[0][0];
-    expect(args.largeImageKey).toBe('mp:external/https://example.com/image.png');
+    expect(args.largeImageKey).toBe('https://example.com/image.png');
   });
 
-  it('should use mp:external/ prefix for smallImageUrl', async () => {
+  it('should send smallImageUrl as the image', async () => {
     await connectAndEmitReady();
     await manager.setActivity({
       state: 'test',
       smallImageUrl: 'https://example.com/small.png',
     });
     const args = currentClient!.user.setActivity.mock.calls[0][0];
-    expect(args.smallImageKey).toBe('mp:external/https://example.com/small.png');
+    expect(args.smallImageKey).toBe('https://example.com/small.png');
   });
 
   // ── Repo button auto-inject ──
