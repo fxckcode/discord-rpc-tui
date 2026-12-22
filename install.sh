@@ -35,7 +35,14 @@ if [ -d "${HOME}/.hermes/node/bin" ]; then
   export PATH="${HOME}/.hermes/node/bin:\${PATH}"
 fi
 cd "$INSTALL_DIR"
-exec "$NODE_BIN" dist/index.js "\$@"
+if [ -x "$NODE_BIN" ]; then
+  exec "$NODE_BIN" dist/index.js "\$@"
+fi
+# A version manager may remove the Node version used at install time.
+if [ -s "\${NVM_DIR:-\$HOME/.nvm}/nvm.sh" ]; then
+  source "\${NVM_DIR:-\$HOME/.nvm}/nvm.sh"
+fi
+exec node dist/index.js "\$@"
 WRAPPER
 chmod +x "$BIN_DIR/rpc-tui"
 echo "Binary installed to: $BIN_DIR/rpc-tui"

@@ -50,5 +50,14 @@ describe.runIf(process.platform === 'linux')('source installer', () => {
       encoding: 'utf8',
     });
     expect(output).toBe(`${installDir}\ndist/index.js\n--help\n`);
+    // Removing the old nvm version must not strand the installed launcher.
+    rmSync(join(mockBin, 'node'));
+    const upgradedBin = join(userHome, '.nvm', 'versions', 'new', 'bin');
+    mkdirSync(upgradedBin, { recursive: true });
+    writeFileSync(join(upgradedBin, 'node'), '#!/bin/bash\nprintf "upgraded\\n"\n', { mode: 0o755 });
+    writeFileSync(join(userHome, '.nvm', 'nvm.sh'), `export PATH="${upgradedBin}:$PATH"\n`);
+    expect(execFileSync(join(installDir, 'bin/rpc-tui'), ['--help'], {
+      env: { HOME: userHome, PATH: '/usr/bin:/bin' }, encoding: 'utf8',
+    })).toBe('upgraded\n');
   });
 });
