@@ -17,6 +17,7 @@ export function PresenceArt({ art, label, hasBackground = true, className }: Pre
       {...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true })}
     >
       {hasBackground && <rect width="96" height="96" fill={art.background} />}
+      {art.image && <image href={art.image} width="96" height="96" preserveAspectRatio="xMidYMid slice" />}
       {art.shapes.map(({ fill, path }) => (
         <path key={path} d={path} fill={fill} fillRule="evenodd" />
       ))}

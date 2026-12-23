@@ -145,7 +145,7 @@ export async function handleConnect(
 
 export async function handleDisconnect(rpcManager: RPCManager): Promise<CallToolResult> {
   try {
-    await rpcManager.destroy();
+    await rpcManager.disconnect();
     return textResult('Disconnected from Discord RPC');
   } catch (err) {
     return errorResult(`Disconnect failed: ${(err as Error).message}`);

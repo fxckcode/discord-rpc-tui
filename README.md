@@ -133,7 +133,7 @@ journalctl --user -u discord-rpc-tui -f
 | --- | --- | --- |
 | Linux | Tested in CI. Covers the regular, Snap and Flatpak Discord packages | Supported with systemd |
 | macOS | Looks for Discord in the temporary folder. Not verified yet | The installer skips the service |
-| Windows | Looks for the Discord named pipe. Not verified yet | Not available |
+| Windows | Checked by hand on Windows 11: the CLI and MCP server showed presences in the Discord desktop app | Not available |
 
 On macOS and Windows you can run it by hand: `pnpm install`, `pnpm build`, `node dist/index.js`. If you try it, [tell us how it went](https://github.com/fxckcode/discord-rpc-tui/issues/new/choose).
 

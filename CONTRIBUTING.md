@@ -60,6 +60,7 @@ Add one entry to [`web/src/data/presences.ts`](web/src/data/presences.ts):
 - `art` is flat and drawn on a 96 by 96 grid, with two shapes. The PNG that Discord shows is made from it.
 - `type` is 0 for playing, 2 for listening, 3 for watching and 5 for competing.
 - The artwork must be yours. Do not trace logos, characters, or images you found online.
+- A photo or GIF also works if its license lets this site publish it. Put a square copy in `web/public/gallery/`, add the entry with the `photo()` helper, and add a line to `web/public/gallery/CREDITS.md`. No recognizable faces, logos or brands.
 
 Run the site and open `/presences/your-id` to see it.
 

@@ -1,8 +1,14 @@
 import { EventEmitter } from 'node:events';
-import { Client } from '@xhayper/discord-rpc';
+import { Client, CUSTOM_RPC_ERROR_CODE } from '@xhayper/discord-rpc';
 import type { ActivityConfig, ConnectionStatus, RepoButtonConfig } from '../types/index.js';
 import { injectRepoButton } from './activity-utils.js';
 import { getIpcPathList } from './ipc-paths.js';
+
+/**
+ * Extra wait for READY once login() times out. Discord answers about two
+ * handshakes at once and holds the next ones for ~30s, past the library's 10s.
+ */
+const LATE_READY_TIMEOUT_MS = 35_000;
 
 export declare interface RPCManager {
   on(event: 'connected', listener: () => void): this;
@@ -20,6 +26,11 @@ export class RPCManager extends EventEmitter {
   private maxReconnectDelay = 30000;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private destroyed = false;
+  /** True once Discord answered the handshake of the current client. */
+  private handshakeDone = false;
+  private pendingConnect: Promise<void> | null = null;
+  /** Bumped by every request that replaces the previous one; stale work stops. */
+  private generation = 0;
   private _status: ConnectionStatus = 'disconnected';
   private repoButtonConfig: RepoButtonConfig | null = null;
 
@@ -37,36 +48,139 @@ export class RPCManager extends EventEmitter {
   }
 
   async connect(clientId: string): Promise<void> {
+    const sameApp = clientId === this.clientId;
     this.clientId = clientId;
     this.destroyed = false;
     this.clearReconnectTimer();
-    this.setStatus('connecting');
 
+    // A second handshake would only queue behind the first one.
+    if (sameApp && this.pendingConnect) return this.pendingConnect;
+
+    const generation = ++this.generation;
+
+    // disconnect() keeps the socket open, so coming back needs no handshake.
+    if (sameApp && this.handshakeDone && this.client?.isConnected) {
+      this.onReady();
+      return;
+    }
+
+    const pending = this.openClient(clientId, generation).finally(() => {
+      if (this.pendingConnect === pending) this.pendingConnect = null;
+    });
+    this.pendingConnect = pending;
+    return pending;
+  }
+
+  private async openClient(clientId: string, generation: number): Promise<void> {
+    this.setStatus('connecting');
+    await this.closeClient();
+    if (generation !== this.generation) return;
+
+    let client: Client | null = null;
     try {
-      this.client = new Client({
+      client = new Client({
         clientId,
         transport: { type: 'ipc', pathList: getIpcPathList(process.platform, process.env) },
       });
+      this.client = client;
+      const current = client;
 
-      this.client.on('ready', () => {
-        this.reconnectAttempt = 0;
-        this.setStatus('connected');
-        this.emit('connected');
-      });
-
-      this.client.on('disconnected', () => {
+      client.on('disconnected', () => {
+        if (this.client !== current) return;
+        this.handshakeDone = false;
+        // The user asked to stay disconnected.
+        if (this.destroyed) return;
         this.setStatus('disconnected');
         this.emit('disconnected');
         this.scheduleReconnect();
       });
 
-      // Use login() instead of connect() — login() emits 'ready'
-      // login() calls connect() internally, then emits 'ready' when no auth scopes are needed
-      await this.client.login();
+      await this.handshake(client);
+      // disconnect() or a newer connect() may have replaced this request meanwhile.
+      if (generation !== this.generation) return;
+      this.handshakeDone = true;
+      this.onReady();
     } catch (error) {
+      if (generation !== this.generation) return;
+      await this.closeClient();
+      if (generation !== this.generation) return;
       this.setStatus('disconnected');
       this.emit('error', error as Error);
       this.scheduleReconnect();
+    }
+  }
+
+  /** login() that keeps listening when Discord answers after the library gave up. */
+  private async handshake(client: Client): Promise<void> {
+    let stopWaiting = () => {};
+    const late = new Promise<boolean>((resolve) => {
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      let settled = false;
+      const onConnected = () => finish(true);
+      const onClose = () => finish(false);
+      const finish = (answered: boolean) => {
+        settled = true;
+        clearTimeout(timer);
+        client.off('connected', onConnected);
+        client.transport.off('close', onClose);
+        resolve(answered);
+      };
+      stopWaiting = () => {
+        // The socket may already be closed; a timer would only delay process exit.
+        if (!settled) timer = setTimeout(() => finish(false), LATE_READY_TIMEOUT_MS);
+      };
+      client.on('connected', onConnected);
+      client.transport.on('close', onClose);
+    });
+
+    try {
+      // login() connects and resolves once READY arrives, as no auth scopes are needed.
+      await client.login();
+    } catch (error) {
+      if ((error as { code?: number }).code !== CUSTOM_RPC_ERROR_CODE.CONNECTION_TIMEOUT) throw error;
+      stopWaiting();
+      if (!(await late)) throw error;
+    }
+  }
+
+  private onReady(): void {
+    this.reconnectAttempt = 0;
+    this.setStatus('connected');
+    this.emit('connected');
+  }
+
+  /** Clears the activity and stops reconnecting, but keeps the socket for a later connect(). */
+  async disconnect(): Promise<void> {
+    const generation = this.supersede();
+    this.destroyed = true;
+    this.clearReconnectTimer();
+    const open = this.handshakeDone && this.client?.isConnected ? this.client : null;
+    // Set first, so no activity can be sent after the one being cleared.
+    this.setStatus('disconnected');
+
+    if (!open) return this.closeClient();
+    try {
+      await open.user?.clearActivity();
+    } catch {
+      // Closing the socket also removes the activity, unless a newer connect() reused it.
+      if (generation === this.generation) await this.closeClient();
+    }
+  }
+
+  private supersede(): number {
+    this.pendingConnect = null;
+    return ++this.generation;
+  }
+
+  private async closeClient(): Promise<void> {
+    const client = this.client;
+    if (!client) return;
+    this.client = null;
+    this.handshakeDone = false;
+    try {
+      await client.destroy();
+    } catch {
+      // ignore destroy errors
     }
   }
 
@@ -155,19 +269,11 @@ export class RPCManager extends EventEmitter {
   }
 
   async destroy(): Promise<void> {
+    this.supersede();
     this.destroyed = true;
 
     this.clearReconnectTimer();
-
-    if (this.client) {
-      try {
-        await this.client.destroy();
-      } catch {
-        // ignore destroy errors
-      }
-      this.client = null;
-    }
-
+    await this.closeClient();
     this.setStatus('disconnected');
     this.removeAllListeners();
   }

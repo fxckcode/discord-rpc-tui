@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!presence) return {};
   const { name: title, description } = presence;
   const url = `/presences/${id}`;
-  const images = [{ url: `/art/${id}.png`, width: 1024, height: 1024, alt: title }];
+  const images = [{ url: presence.art.image ?? `/art/${id}.png`, width: 1024, height: 1024, alt: title }];
   return {
     title,
     description,

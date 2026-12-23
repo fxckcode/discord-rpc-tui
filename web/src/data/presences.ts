@@ -4,7 +4,34 @@ import type { Presence } from '@/types';
 /** The image Discord shows. It is drawn from `art`, so there is nothing to upload. */
 const artUrl = (id: string) => `${siteConfig.url}/art/${id}.png`;
 
-export const presences: Presence[] = [
+type PhotoEntry = Pick<Presence, 'id' | 'name' | 'description' | 'category' | 'tags'> &
+  Pick<Presence['activity'], 'details' | 'state' | 'type'> & {
+    file: string;
+    /** Shown behind the picture and used to tint the page. */
+    background: string;
+    credit: NonNullable<Presence['credit']>;
+  };
+
+/** A presence whose image is a GIF stored in /public/gallery. */
+function photo({ file, background, details, state, type, ...entry }: PhotoEntry): Presence {
+  return {
+    ...entry,
+    activity: {
+      name: entry.name,
+      details,
+      state,
+      type,
+      largeImageUrl: `${siteConfig.url}/gallery/${file}`,
+      largeImageText: entry.name
+    },
+    art: { background, shapes: [], image: `/gallery/${file}` }
+  };
+}
+
+const pexelsVideo = (id: number, author: string) =>
+  ({ author, url: `https://www.pexels.com/video/${id}/`, license: 'Pexels License' }) as const;
+
+const entries: Presence[] = [
   {
     id: 'engineering-reality',
     name: 'Engineering Reality',
@@ -351,8 +378,87 @@ export const presences: Presence[] = [
       ]
     },
     tags: ['afk', 'break', 'chill', 'social']
-  }
+  },
+  photo({
+    id: 'money-moves',
+    name: 'Money Moves',
+    description: 'Counting the stack, one bill at a time.',
+    category: 'Social',
+    details: 'Counting the stack',
+    state: 'Do not disturb',
+    type: 0,
+    file: 'money-moves.gif',
+    background: '#101012',
+    credit: pexelsVideo(34579096, 'SHOX ART'),
+    tags: ['money', 'gif', 'dark']
+  }),
+  photo({
+    id: 'red-drift',
+    name: 'Red Drift',
+    description: 'Tail lights, tyre smoke and one more lap.',
+    category: 'Gaming',
+    details: 'Sideways all night',
+    state: 'Smoke in the mirrors',
+    type: 5,
+    file: 'red-drift.gif',
+    background: '#2A0D0D',
+    credit: pexelsVideo(35099114, 'Videas'),
+    tags: ['cars', 'gif', 'night']
+  }),
+  photo({
+    id: 'midnight-garage',
+    name: 'Midnight Garage',
+    description: 'Rain outside, engine off, music on.',
+    category: 'Music',
+    details: 'Rain on the concrete',
+    state: 'Engine off, volume up',
+    type: 2,
+    file: 'midnight-garage.gif',
+    background: '#0E0E10',
+    credit: pexelsVideo(16815341, 'Erik Mclean'),
+    tags: ['cars', 'gif', 'rain']
+  }),
+  photo({
+    id: 'late-thoughts',
+    name: 'Late Thoughts',
+    description: 'Quiet hours and too much to think about.',
+    category: 'Social',
+    details: 'Lost in thought',
+    state: 'Reply tomorrow',
+    type: 3,
+    file: 'late-thoughts.gif',
+    background: '#08080A',
+    credit: pexelsVideo(34660201, 'Burak Bahadır Büyükkılınç'),
+    tags: ['night', 'gif', 'mono']
+  })
 ];
+
+/** Presences with a screenshot in /public/captures, taken on a real profile. */
+const captured = new Set([
+  'aether-music',
+  'art-studio',
+  'chill-zone',
+  'coffee-chat',
+  'dungeon-delver',
+  'engineering-reality',
+  'last-sanctuary',
+  'late-thoughts',
+  'lost-in-the-woods',
+  'midnight-code',
+  'midnight-garage',
+  'money-moves',
+  'photo-walk',
+  'pixel-perfect',
+  'pixel-quest',
+  'red-drift',
+  'storm-chaser',
+  'synthwave-city',
+  'vinyl-crackle',
+]);
+
+export const presences: Presence[] = entries.map(presence =>
+  captured.has(presence.id) ? { ...presence, capture: `/captures/${presence.id}.png` } : presence
+);
 
 export const categories = [...new Set(presences.map(p => p.category))].sort();
 

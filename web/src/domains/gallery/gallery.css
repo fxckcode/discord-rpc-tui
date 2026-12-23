@@ -75,6 +75,11 @@
 .detail__intro > div {
   flex: 1 1 380px;
 }
+.detail__intro .detail__credit {
+  margin-top: 8px;
+  font-size: 13px;
+  opacity: 0.7;
+}
 .detail__intro h1 {
   margin: 12px 0 16px;
 }
@@ -88,8 +93,28 @@
   align-items: flex-start;
   gap: 32px;
 }
-.detail__use > .profile {
+.detail__preview {
+  display: flex;
   flex: 1 1 320px;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+.detail__capture {
+  margin: 0;
+}
+.detail__capture figcaption {
+  margin-bottom: 8px;
+  font-size: 13px;
+  opacity: 0.7;
+}
+.detail__capture img {
+  display: block;
+  width: 100%;
+  max-width: 431px;
+  height: auto;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  border-radius: 8px;
 }
 .detail__ways {
   flex: 2 1 460px;

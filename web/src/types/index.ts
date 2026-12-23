@@ -22,6 +22,15 @@ export interface ActivityConfig {
 export interface PresenceArt {
   background: string;
   shapes: { fill: string; path: string }[];
+  /** A photo or GIF under /public that replaces the shapes. */
+  image?: string;
+}
+
+/** Who made a photo or GIF, and where its license comes from. */
+export interface ImageCredit {
+  author: string;
+  url: string;
+  license: 'Pexels License';
 }
 
 export interface Presence {
@@ -31,6 +40,9 @@ export interface Presence {
   category: string;
   activity: ActivityConfig;
   art: PresenceArt;
+  credit?: ImageCredit;
+  /** Screenshot of this presence on a real Discord profile, under /public. */
+  capture?: string;
   tags: string[];
   featured?: boolean;
 }

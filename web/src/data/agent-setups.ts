@@ -58,12 +58,14 @@ export const agentSetups: AgentSetup[] = [
   {
     name: 'OpenCode',
     command: 'opencode',
-    title: 'Add this to opencode.json',
+    title: 'Add this to opencode.json (OpenCode 2)',
     code: `{
   "mcp": {
-    "rpcraft": {
-      "type": "local",
-      "command": ["rpc-tui", "mcp"]
+    "servers": {
+      "rpcraft": {
+        "type": "local",
+        "command": ["rpc-tui", "mcp"]
+      }
     }
   }
 }`,
@@ -74,7 +76,7 @@ export const agentSetups: AgentSetup[] = [
     name: 'Hermes',
     command: 'hermes',
     title: run,
-    code: 'hermes mcp add rpcraft --command "rpc-tui mcp"',
+    code: 'hermes mcp add rpcraft --command rpc-tui --args mcp',
     check: 'Run hermes mcp test rpcraft.'
   },
   {

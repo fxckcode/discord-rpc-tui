@@ -23,6 +23,7 @@ function createMockRPCManager(overrides: Partial<RPCManager> = {}): RPCManager {
     connect: vi.fn(),
     setActivity: vi.fn(),
     destroy: vi.fn(),
+    disconnect: vi.fn(),
     ...overrides,
   });
 }
@@ -306,16 +307,19 @@ describe('handleConnect', () => {
 
 describe('handleDisconnect', () => {
   it('should disconnect', async () => {
-    const destroy = vi.fn().mockResolvedValue(undefined);
-    const rpc = createMockRPCManager({ destroy });
+    const disconnect = vi.fn().mockResolvedValue(undefined);
+    const destroy = vi.fn();
+    const rpc = createMockRPCManager({ disconnect, destroy });
     const result = await handleDisconnect(rpc);
-    expect(destroy).toHaveBeenCalledOnce();
+    expect(disconnect).toHaveBeenCalledOnce();
+    // destroy() would drop the server's listeners and the open socket.
+    expect(destroy).not.toHaveBeenCalled();
     expect((result.content[0] as any).text).toContain('Disconnected');
   });
 
   it('should handle errors gracefully', async () => {
-    const destroy = vi.fn().mockRejectedValue(new Error('destroy failed'));
-    const rpc = createMockRPCManager({ destroy });
+    const disconnect = vi.fn().mockRejectedValue(new Error('destroy failed'));
+    const rpc = createMockRPCManager({ disconnect });
     const result = await handleDisconnect(rpc);
     expect(result.isError).toBe(true);
     expect((result.content[0] as any).text).toContain('destroy failed');
