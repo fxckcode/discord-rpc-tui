@@ -138,7 +138,7 @@ Show me the change. When I approve it, open a pull request.`
       {
         question: 'Does it work on macOS or Windows?',
         answer:
-          'Linux is the platform it is tested on. The CLI also looks for Discord where macOS and Windows keep it, but those are not verified yet. The installer and the background service are for Linux.'
+          'Linux is tested in CI. On Windows 11 the CLI and MCP server were checked by hand with the Discord desktop app. macOS is not verified yet. The installer and the background service are for Linux.'
       }
     ]
   },

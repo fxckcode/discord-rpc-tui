@@ -187,7 +187,7 @@ journalctl --user -u discord-rpc-tui -f`}</CodeBlock>
             rows={[
               ['Linux', 'Tested in CI. Covers the regular, Snap and Flatpak Discord packages.', 'Supported with systemd'],
               ['macOS', 'Looks for Discord in the temporary folder. Not verified yet.', 'The installer skips the service'],
-              ['Windows', 'Looks for the Discord named pipe. Not verified yet.', 'Not available. Build it with pnpm.']
+              ['Windows', 'Checked by hand on Windows 11: the CLI and MCP server showed presences in the Discord desktop app.', 'Not available. Build it with pnpm.']
             ]}
           />
           <p>On macOS and Windows, build it and run it by hand:</p>
