@@ -51,9 +51,9 @@ const DEFAULT_CONFIG: Config = {
     {
       name: 'Coding',
       activity: {
-        state: 'Building something cool',
-        name: 'easy-rag',
-        details: 'TypeScript • Ink TUI',
+        name: 'RPCraft',
+        details: 'Building something cool',
+        state: 'Set from my terminal',
         startTimestamp: true,
         type: 0,
       },

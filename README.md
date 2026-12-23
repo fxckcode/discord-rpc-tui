@@ -45,6 +45,12 @@ The terminal shows **connected** and your profile shows **Playing RPCraft**. If 
 
 ## Connect your agent
 
+Once `@rpcraft/cli` is published on npm, you can skip the install and use `npx -y @rpcraft/cli mcp` wherever this table says `rpc-tui mcp`:
+
+```bash
+claude mcp add --scope user rpcraft -- npx -y @rpcraft/cli mcp
+```
+
 | Agent | Setup |
 | --- | --- |
 | Claude Code | `claude mcp add --scope user rpcraft -- rpc-tui mcp` |

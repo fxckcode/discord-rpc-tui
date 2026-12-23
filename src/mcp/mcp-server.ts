@@ -15,6 +15,7 @@ import {
   handleDisconnect,
   handleOpenDevPortal,
 } from './mcp-handlers.js';
+import pkg from '../../package.json' with { type: 'json' };
 
 export interface McpServerOptions {
   mode: 'stdio' | 'sse';
@@ -32,7 +33,7 @@ export async function startDiscordRpcMcpServer(
   const mcpServer = new McpServer(
     {
       name: 'rpcraft',
-      version: '0.4.0',
+      version: pkg.version,
     },
     {
       capabilities: {

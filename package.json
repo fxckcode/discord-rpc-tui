@@ -1,6 +1,7 @@
 {
   "name": "@rpcraft/cli",
   "version": "0.4.0",
+  "mcpName": "io.github.fxckcode/rpcraft",
   "description": "RPCraft — Craft your Discord Presence. CLI, TUI, and MCP server for Discord Rich Presence.",
   "type": "module",
   "main": "dist/index.js",

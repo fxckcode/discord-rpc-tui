@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.fxckcode/rpcraft",
+  "title": "RPCraft",
+  "description": "Set your Discord Rich Presence from your coding agent.",
+  "websiteUrl": "https://www.rpcraft.cloud",
+  "repository": {
+    "url": "https://github.com/fxckcode/discord-rpc-tui",
+    "source": "github"
+  },
+  "version": "0.4.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@rpcraft/cli",
+      "version": "0.4.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ]
+    }
+  ]
+}
