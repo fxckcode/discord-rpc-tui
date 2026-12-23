@@ -20,6 +20,12 @@ describe('ConfigManager', () => {
     await rm(tmpDir, { recursive: true, force: true });
   });
 
+  it('should only mention RPCraft in the default profiles', async () => {
+    const config = await manager.load();
+    expect(config.profiles[0].activity.name).toBe('RPCraft');
+    expect(JSON.stringify(config)).not.toContain('easy-rag');
+  });
+
   it('should create default config on first load', async () => {
     const config = await manager.load();
     expect(config.clientId).toBe('788494723714252871');

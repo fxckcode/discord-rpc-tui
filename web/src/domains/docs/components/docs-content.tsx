@@ -98,6 +98,10 @@ bash install.sh`}</CodeBlock>
             RPCraft includes a <a href="https://modelcontextprotocol.io">Model Context Protocol</a> server. Your agent
             starts it, so there is nothing to leave running.
           </p>
+          <p>
+            Once <code>@rpcraft/cli</code> is published on npm, you can skip the install and use{' '}
+            <code>npx -y @rpcraft/cli mcp</code> wherever these examples say <code>rpc-tui mcp</code>.
+          </p>
           {agentSetups.map(({ name, title, code, check }) => (
             <div key={name} className="docs__agent">
               <h3>{name}</h3>
