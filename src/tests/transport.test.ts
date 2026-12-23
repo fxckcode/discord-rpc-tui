@@ -9,8 +9,10 @@ const { created, state } = vi.hoisted(() => ({
   state: { login: async (_client: any): Promise<void> => undefined },
 }));
 
-vi.mock('@xhayper/discord-rpc', () => ({
+vi.mock('@xhayper/discord-rpc', async (importActual) => ({
+  ...(await importActual<typeof import('@xhayper/discord-rpc')>()),
   Client: class extends EventEmitter {
+    transport = new EventEmitter();
     constructor(public options: any) {
       super();
       created.push(this as any);
