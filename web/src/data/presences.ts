@@ -1,19 +1,18 @@
 import { siteConfig } from '@/config/site';
 import type { Presence } from '@/types';
 
-/** The image Discord shows. It is drawn from `art`, so there is nothing to upload. */
-const artUrl = (id: string) => `${siteConfig.url}/art/${id}.png`;
+/** The image Discord shows: an animated WebP in /public/gallery, so there is nothing to upload. */
+const galleryUrl = (id: string) => `${siteConfig.url}/gallery/${id}.webp`;
 
 type PhotoEntry = Pick<Presence, 'id' | 'name' | 'description' | 'category' | 'tags'> &
   Pick<Presence['activity'], 'details' | 'state' | 'type'> & {
-    file: string;
     /** Shown behind the picture and used to tint the page. */
     background: string;
     credit: NonNullable<Presence['credit']>;
   };
 
-/** A presence whose image is a GIF stored in /public/gallery. */
-function photo({ file, background, details, state, type, ...entry }: PhotoEntry): Presence {
+/** A presence with no flat artwork, only its animation. */
+function photo({ background, details, state, type, ...entry }: PhotoEntry): Presence {
   return {
     ...entry,
     activity: {
@@ -21,10 +20,10 @@ function photo({ file, background, details, state, type, ...entry }: PhotoEntry)
       details,
       state,
       type,
-      largeImageUrl: `${siteConfig.url}/gallery/${file}`,
+      largeImageUrl: galleryUrl(entry.id),
       largeImageText: entry.name
     },
-    art: { background, shapes: [], image: `/gallery/${file}` }
+    art: { background, shapes: [], image: `/gallery/${entry.id}.webp` }
   };
 }
 
@@ -43,10 +42,12 @@ const entries: Presence[] = [
       state: 'Crafting your presence',
       details: 'TypeScript · Systems · Inference',
       type: 0,
-      largeImageUrl: artUrl('engineering-reality'),
+      largeImageUrl: galleryUrl('engineering-reality'),
       largeImageText: 'Engineering Reality'
     },
+    credit: pexelsVideo(7140928, 'MrColo'),
     art: {
+      image: '/gallery/engineering-reality.webp',
       background: '#25233F',
       shapes: [
         { fill: '#F5F4F8', path: 'M48 12 L79 30 V66 L48 84 L17 66 V30Z' },
@@ -66,10 +67,12 @@ const entries: Presence[] = [
       state: 'Headphones on · Terminal open',
       details: 'Building the next big thing',
       type: 0,
-      largeImageUrl: artUrl('midnight-code'),
+      largeImageUrl: galleryUrl('midnight-code'),
       largeImageText: 'Midnight Code'
     },
+    credit: pexelsVideo(13522186, 'Raddy'),
     art: {
+      image: '/gallery/midnight-code.webp',
       background: '#4A2380',
       shapes: [
         { fill: '#FFC940', path: 'M56 14 A34 34 0 1 0 82 62 A28 28 0 0 1 56 14Z' },
@@ -89,10 +92,12 @@ const entries: Presence[] = [
       state: 'Deep in documentation',
       details: 'Reading · Learning · Emerging with knowledge',
       type: 0,
-      largeImageUrl: artUrl('lost-in-the-woods'),
+      largeImageUrl: galleryUrl('lost-in-the-woods'),
       largeImageText: 'Lost in the Woods'
     },
+    credit: pexelsVideo(18360083, 'Florian Delée'),
     art: {
+      image: '/gallery/lost-in-the-woods.webp',
       background: '#0F5B45',
       shapes: [
         { fill: '#9BE0C0', path: 'M32 16 L58 80 H6Z' },
@@ -113,10 +118,12 @@ const entries: Presence[] = [
       state: 'Floating through ambient soundscapes',
       details: 'Deep work · Creative flow',
       type: 2,
-      largeImageUrl: artUrl('aether-music'),
+      largeImageUrl: galleryUrl('aether-music'),
       largeImageText: 'Aether Waves'
     },
+    credit: pexelsVideo(7794285, 'Dan Cristian Pădureț'),
     art: {
+      image: '/gallery/aether-music.webp',
       background: '#C9B8FF',
       shapes: [
         { fill: '#4A2380', path: 'M0 32C16 12 32 12 48 32S80 52 96 32V46C80 66 64 66 48 46S16 26 0 46Z' },
@@ -136,10 +143,12 @@ const entries: Presence[] = [
       state: 'Warm analog tones',
       details: 'Classic records · Timeless sound',
       type: 2,
-      largeImageUrl: artUrl('vinyl-crackle'),
+      largeImageUrl: galleryUrl('vinyl-crackle'),
       largeImageText: 'Vinyl Crackle'
     },
+    credit: pexelsVideo(3116498, 'Atakan Ozkan'),
     art: {
+      image: '/gallery/vinyl-crackle.webp',
       background: '#FF5A1F',
       shapes: [
         { fill: '#1B1626', path: 'M12 48a36 36 0 1 0 72 0a36 36 0 1 0 -72 0Z' },
@@ -159,10 +168,12 @@ const entries: Presence[] = [
       state: 'Neon-lit metropolis',
       details: 'Retro future · Midnight cruise',
       type: 2,
-      largeImageUrl: artUrl('synthwave-city'),
+      largeImageUrl: galleryUrl('synthwave-city'),
       largeImageText: 'Synthwave City'
     },
+    credit: pexelsVideo(32031047, 'Dibakar Roy'),
     art: {
+      image: '/gallery/synthwave-city.webp',
       background: '#4A2380',
       shapes: [
         { fill: '#FF5A1F', path: 'M14 56 A34 34 0 0 1 82 56Z' },
@@ -183,10 +194,12 @@ const entries: Presence[] = [
       state: 'Racing through the open world',
       details: 'Every storm tells a story',
       type: 0,
-      largeImageUrl: artUrl('storm-chaser'),
+      largeImageUrl: galleryUrl('storm-chaser'),
       largeImageText: 'Storm Chaser'
     },
+    credit: pexelsVideo(32943917, 'JONATHAN ZAVALA'),
     art: {
+      image: '/gallery/storm-chaser.webp',
       background: '#2C3CD0',
       shapes: [
         { fill: '#FFC940', path: 'M56 8 L24 52 H44 L36 88 L74 40 H52Z' },
@@ -206,10 +219,12 @@ const entries: Presence[] = [
       state: 'Building · Surviving · Thriving',
       details: 'My fortress in a world of chaos',
       type: 0,
-      largeImageUrl: artUrl('last-sanctuary'),
+      largeImageUrl: galleryUrl('last-sanctuary'),
       largeImageText: 'Last Sanctuary'
     },
+    credit: pexelsVideo(36425432, 'Jester J'),
     art: {
+      image: '/gallery/last-sanctuary.webp',
       background: '#9BE0C0',
       shapes: [
         { fill: '#0F5B45', path: 'M14 84V38H27V48H39V38H57V48H69V38H82V84Z' },
@@ -229,10 +244,12 @@ const entries: Presence[] = [
       state: 'Exploring retro worlds',
       details: '16-bit dreams never die',
       type: 0,
-      largeImageUrl: artUrl('pixel-quest'),
+      largeImageUrl: galleryUrl('pixel-quest'),
       largeImageText: 'Pixel Quest'
     },
+    credit: pexelsVideo(9807885, 'Petkevich Evgeniy'),
     art: {
+      image: '/gallery/pixel-quest.webp',
       background: '#25233F',
       shapes: [
         { fill: '#FFA6CB', path: 'M24 20h16v8h-16ZM56 20h16v8h-16ZM16 28h64v20h-64ZM24 48h48v8h-48ZM32 56h32v8h-32ZM40 64h16v8h-16Z' },
@@ -252,10 +269,12 @@ const entries: Presence[] = [
       state: 'Uncovering ancient secrets',
       details: 'Deep beneath the surface',
       type: 0,
-      largeImageUrl: artUrl('dungeon-delver'),
+      largeImageUrl: galleryUrl('dungeon-delver'),
       largeImageText: 'Dungeon Delver'
     },
+    credit: pexelsVideo(7483320, 'Vladimir Vladimir'),
     art: {
+      image: '/gallery/dungeon-delver.webp',
       background: '#C9B8FF',
       shapes: [
         { fill: '#2C3CD0', path: 'M14 88V46A34 34 0 0 1 82 46V88Z' },
@@ -275,10 +294,12 @@ const entries: Presence[] = [
       state: 'Creating from nothing',
       details: 'Digital canvas · Infinite possibilities',
       type: 0,
-      largeImageUrl: artUrl('art-studio'),
+      largeImageUrl: galleryUrl('art-studio'),
       largeImageText: 'Art Studio'
     },
+    credit: pexelsVideo(8321930, 'Tima Miroshnichenko'),
     art: {
+      image: '/gallery/art-studio.webp',
       background: '#FFC940',
       shapes: [
         { fill: '#2C3CD0', path: 'M12 58C12 26 42 10 64 18C90 28 72 46 84 56C94 68 72 86 48 84C26 84 12 76 12 58Z' },
@@ -299,10 +320,12 @@ const entries: Presence[] = [
       state: 'Every pixel with intention',
       details: 'Design is how it works',
       type: 0,
-      largeImageUrl: artUrl('pixel-perfect'),
+      largeImageUrl: galleryUrl('pixel-perfect'),
       largeImageText: 'Pixel Perfect'
     },
+    credit: pexelsVideo(20466691, 'Jakub Zerdzicki'),
     art: {
+      image: '/gallery/pixel-perfect.webp',
       background: '#FFA6CB',
       shapes: [
         { fill: '#1B1626', path: 'M22 22h52v52h-52ZM28 28h40v40h-40Z' },
@@ -322,10 +345,12 @@ const entries: Presence[] = [
       state: 'Chasing golden hour light',
       details: 'Street photography · Urban landscapes',
       type: 0,
-      largeImageUrl: artUrl('photo-walk'),
+      largeImageUrl: galleryUrl('photo-walk'),
       largeImageText: 'Photo Walk'
     },
+    credit: pexelsVideo(13633624, 'Erik Mclean'),
     art: {
+      image: '/gallery/photo-walk.webp',
       background: '#FF5A1F',
       shapes: [
         { fill: '#FFC940', path: 'M38 38a24 24 0 1 0 48 0a24 24 0 1 0 -48 0Z' },
@@ -345,10 +370,12 @@ const entries: Presence[] = [
       state: 'Good conversations, better coffee',
       details: 'Catching up with friends',
       type: 0,
-      largeImageUrl: artUrl('coffee-chat'),
+      largeImageUrl: galleryUrl('coffee-chat'),
       largeImageText: 'Coffee Chat'
     },
+    credit: pexelsVideo(9534789, 'max laurell'),
     art: {
+      image: '/gallery/coffee-chat.webp',
       background: '#9BE0C0',
       shapes: [
         { fill: '#1B1626', path: 'M16 38H68V44H75A12 12 0 0 1 75 68H66A20 20 0 0 1 48 82H36A20 20 0 0 1 16 62ZM68 52V60H74A4 4 0 0 0 74 52Z' },
@@ -367,10 +394,12 @@ const entries: Presence[] = [
       state: 'AFK · Recharging',
       details: 'Be back with fresh energy',
       type: 0,
-      largeImageUrl: artUrl('chill-zone'),
+      largeImageUrl: galleryUrl('chill-zone'),
       largeImageText: 'Chill Zone'
     },
+    credit: pexelsVideo(31042229, 'Polat Eyyüp Albayrak'),
     art: {
+      image: '/gallery/chill-zone.webp',
       background: '#2C3CD0',
       shapes: [
         { fill: '#C9B8FF', path: 'M14 48a34 34 0 1 0 68 0a34 34 0 1 0 -68 0Z' },
@@ -387,7 +416,6 @@ const entries: Presence[] = [
     details: 'Counting the stack',
     state: 'Do not disturb',
     type: 0,
-    file: 'money-moves.gif',
     background: '#101012',
     credit: pexelsVideo(34579096, 'SHOX ART'),
     tags: ['money', 'gif', 'dark']
@@ -400,7 +428,6 @@ const entries: Presence[] = [
     details: 'Sideways all night',
     state: 'Smoke in the mirrors',
     type: 5,
-    file: 'red-drift.gif',
     background: '#2A0D0D',
     credit: pexelsVideo(35099114, 'Videas'),
     tags: ['cars', 'gif', 'night']
@@ -413,7 +440,6 @@ const entries: Presence[] = [
     details: 'Rain on the concrete',
     state: 'Engine off, volume up',
     type: 2,
-    file: 'midnight-garage.gif',
     background: '#0E0E10',
     credit: pexelsVideo(16815341, 'Erik Mclean'),
     tags: ['cars', 'gif', 'rain']
@@ -426,7 +452,6 @@ const entries: Presence[] = [
     details: 'Lost in thought',
     state: 'Reply tomorrow',
     type: 3,
-    file: 'late-thoughts.gif',
     background: '#08080A',
     credit: pexelsVideo(34660201, 'Burak Bahadır Büyükkılınç'),
     tags: ['night', 'gif', 'mono']

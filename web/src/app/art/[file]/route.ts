@@ -6,10 +6,10 @@ export const dynamic = 'force-static';
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return presences.filter(({ art }) => !art.image).map(({ id }) => ({ file: `${id}.png` }));
+  return presences.filter(({ art }) => art.shapes.length > 0).map(({ id }) => ({ file: `${id}.png` }));
 }
 
-/** Discord needs a PNG, so each presence's artwork is rendered at build time. */
+/** Flat artwork as PNG. The gallery no longer shows it, but copied prompts still point here. */
 export async function GET(_request: Request, { params }: { params: Promise<{ file: string }> }) {
   const { file } = await params;
   const presence = findPresence(file.replace(/\.png$/, ''));
