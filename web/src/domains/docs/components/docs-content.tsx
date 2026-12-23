@@ -138,7 +138,7 @@ bash install.sh`}</CodeBlock>
         "state": "Back at lunch",
         "type": 0,
         "startTimestamp": true,
-        "largeImageUrl": "${siteConfig.url}/art/midnight-code.png",
+        "largeImageUrl": "${siteConfig.url}/gallery/midnight-code.webp",
         "buttons": [{ "label": "See the project", "url": "https://github.com/you/project" }]
       }
     }
