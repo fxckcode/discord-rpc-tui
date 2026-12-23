@@ -127,6 +127,7 @@ describe('RPCManager reconnect', () => {
   it('should cancel a pending handshake on disconnect', async () => {
     fake.login = slowHandshake;
     const connecting = manager.connect('app');
+    await vi.advanceTimersByTimeAsync(0);
     await manager.disconnect();
     await vi.advanceTimersByTimeAsync(60_000);
     await connecting;
@@ -135,5 +136,42 @@ describe('RPCManager reconnect', () => {
     expect(fake.clients[0].destroy).toHaveBeenCalledTimes(1);
     expect(fake.clients).toHaveLength(1);
     expect(errors).toEqual([]);
+  });
+
+  it.each(['disconnect', 'destroy'] as const)(
+    'should leave no socket open when %s follows connect at once',
+    async (stop) => {
+      const connecting = manager.connect('app');
+      await manager[stop]();
+      await connecting;
+
+      expect(fake.clients.filter((client) => client.isConnected)).toEqual([]);
+      expect(manager.status).toBe('disconnected');
+    },
+  );
+
+  it('should keep only the socket of the last app when the app changes at once', async () => {
+    await Promise.all([manager.connect('first'), manager.connect('second')]);
+    await manager.destroy();
+
+    expect(fake.clients.filter((client) => client.isConnected)).toEqual([]);
+  });
+
+  it('should stay connected when connect arrives while disconnect is clearing', async () => {
+    await manager.connect('app');
+    const disconnecting = manager.disconnect();
+    await manager.connect('app');
+    await disconnecting;
+
+    expect(manager.status).toBe('connected');
+  });
+
+  it('should reject an activity while disconnect is clearing', async () => {
+    await manager.connect('app');
+    const disconnecting = manager.disconnect();
+
+    await expect(manager.setActivity({ state: 'late' })).rejects.toThrow('Not connected');
+    await disconnecting;
+    expect(fake.clients[0].user.setActivity).not.toHaveBeenCalled();
   });
 });

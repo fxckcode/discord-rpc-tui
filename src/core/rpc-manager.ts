@@ -29,6 +29,8 @@ export class RPCManager extends EventEmitter {
   /** True once Discord answered the handshake of the current client. */
   private handshakeDone = false;
   private pendingConnect: Promise<void> | null = null;
+  /** Bumped by every request that replaces the previous one; stale work stops. */
+  private generation = 0;
   private _status: ConnectionStatus = 'disconnected';
   private repoButtonConfig: RepoButtonConfig | null = null;
 
@@ -54,22 +56,25 @@ export class RPCManager extends EventEmitter {
     // A second handshake would only queue behind the first one.
     if (sameApp && this.pendingConnect) return this.pendingConnect;
 
+    const generation = ++this.generation;
+
     // disconnect() keeps the socket open, so coming back needs no handshake.
     if (sameApp && this.handshakeDone && this.client?.isConnected) {
       this.onReady();
       return;
     }
 
-    const pending = this.openClient(clientId).finally(() => {
+    const pending = this.openClient(clientId, generation).finally(() => {
       if (this.pendingConnect === pending) this.pendingConnect = null;
     });
     this.pendingConnect = pending;
     return pending;
   }
 
-  private async openClient(clientId: string): Promise<void> {
+  private async openClient(clientId: string, generation: number): Promise<void> {
     this.setStatus('connecting');
     await this.closeClient();
+    if (generation !== this.generation) return;
 
     let client: Client | null = null;
     try {
@@ -91,14 +96,14 @@ export class RPCManager extends EventEmitter {
       });
 
       await this.handshake(client);
-      // disconnect() or a newer connect() may have replaced this client meanwhile.
-      if (this.client !== client || this.destroyed) return;
+      // disconnect() or a newer connect() may have replaced this request meanwhile.
+      if (generation !== this.generation) return;
       this.handshakeDone = true;
       this.onReady();
     } catch (error) {
-      if (client && this.client !== client) return;
+      if (generation !== this.generation) return;
       await this.closeClient();
-      if (this.destroyed) return;
+      if (generation !== this.generation) return;
       this.setStatus('disconnected');
       this.emit('error', error as Error);
       this.scheduleReconnect();
@@ -146,21 +151,25 @@ export class RPCManager extends EventEmitter {
 
   /** Clears the activity and stops reconnecting, but keeps the socket for a later connect(). */
   async disconnect(): Promise<void> {
+    const generation = this.supersede();
     this.destroyed = true;
     this.clearReconnectTimer();
-
-    if (this.handshakeDone && this.client?.isConnected) {
-      try {
-        await this.client.user?.clearActivity();
-      } catch {
-        // Closing the socket also removes the activity.
-        await this.closeClient();
-      }
-    } else {
-      await this.closeClient();
-    }
-
+    const open = this.handshakeDone && this.client?.isConnected ? this.client : null;
+    // Set first, so no activity can be sent after the one being cleared.
     this.setStatus('disconnected');
+
+    if (!open) return this.closeClient();
+    try {
+      await open.user?.clearActivity();
+    } catch {
+      // Closing the socket also removes the activity, unless a newer connect() reused it.
+      if (generation === this.generation) await this.closeClient();
+    }
+  }
+
+  private supersede(): number {
+    this.pendingConnect = null;
+    return ++this.generation;
   }
 
   private async closeClient(): Promise<void> {
@@ -168,7 +177,6 @@ export class RPCManager extends EventEmitter {
     if (!client) return;
     this.client = null;
     this.handshakeDone = false;
-    this.pendingConnect = null;
     try {
       await client.destroy();
     } catch {
@@ -261,6 +269,7 @@ export class RPCManager extends EventEmitter {
   }
 
   async destroy(): Promise<void> {
+    this.supersede();
     this.destroyed = true;
 
     this.clearReconnectTimer();
