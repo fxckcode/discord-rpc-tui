@@ -9,6 +9,8 @@ export const galleryMessages = {
   detail: {
     back: 'All presences',
     image: 'Image:',
+    seen: 'Seen on Discord',
+    captureAlt: (name: string) => `${name} on a Discord profile`,
     preview: 'How it looks on a Discord profile',
     agent: 'Ask your agent',
     agentBody: 'Paste this into any agent connected to RPCraft.',

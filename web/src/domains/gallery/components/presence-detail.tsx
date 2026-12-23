@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import { PresenceArt } from '@/components/atoms/presence-art';
@@ -11,7 +12,7 @@ import { galleryMessages } from '../messages';
 const { detail } = galleryMessages;
 
 export function PresenceDetail({ presence }: { presence: Presence }) {
-  const { name, description, art, activity, credit } = presence;
+  const { name, description, art, activity, credit, capture } = presence;
   const prompt = toPrompt(activity);
   const command = toShellCommand(activity);
 
@@ -32,7 +33,15 @@ export function PresenceDetail({ presence }: { presence: Presence }) {
           </div>
         </div>
         <div className="detail__use">
-          <DiscordProfile activity={activity} art={art} label={detail.preview} hasMessageBox />
+          <div className="detail__preview">
+            <DiscordProfile activity={activity} art={art} label={detail.preview} hasMessageBox />
+            {capture && (
+              <figure className="detail__capture">
+                <figcaption>{detail.seen}</figcaption>
+                <Image src={capture} width={431} height={148} alt={detail.captureAlt(name)} unoptimized />
+              </figure>
+            )}
+          </div>
           <div className="detail__ways">
             <section>
               <h2>{detail.agent}</h2>

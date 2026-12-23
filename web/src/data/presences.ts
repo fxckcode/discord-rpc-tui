@@ -31,7 +31,7 @@ function photo({ file, background, details, state, type, ...entry }: PhotoEntry)
 const pexelsVideo = (id: number, author: string) =>
   ({ author, url: `https://www.pexels.com/video/${id}/`, license: 'Pexels License' }) as const;
 
-export const presences: Presence[] = [
+const entries: Presence[] = [
   {
     id: 'engineering-reality',
     name: 'Engineering Reality',
@@ -432,6 +432,33 @@ export const presences: Presence[] = [
     tags: ['night', 'gif', 'mono']
   })
 ];
+
+/** Presences with a screenshot in /public/captures, taken on a real profile. */
+const captured = new Set([
+  'aether-music',
+  'art-studio',
+  'chill-zone',
+  'coffee-chat',
+  'dungeon-delver',
+  'engineering-reality',
+  'last-sanctuary',
+  'late-thoughts',
+  'lost-in-the-woods',
+  'midnight-code',
+  'midnight-garage',
+  'money-moves',
+  'photo-walk',
+  'pixel-perfect',
+  'pixel-quest',
+  'red-drift',
+  'storm-chaser',
+  'synthwave-city',
+  'vinyl-crackle',
+]);
+
+export const presences: Presence[] = entries.map(presence =>
+  captured.has(presence.id) ? { ...presence, capture: `/captures/${presence.id}.png` } : presence
+);
 
 export const categories = [...new Set(presences.map(p => p.category))].sort();
 

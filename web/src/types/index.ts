@@ -41,6 +41,8 @@ export interface Presence {
   activity: ActivityConfig;
   art: PresenceArt;
   credit?: ImageCredit;
+  /** Screenshot of this presence on a real Discord profile, under /public. */
+  capture?: string;
   tags: string[];
   featured?: boolean;
 }
