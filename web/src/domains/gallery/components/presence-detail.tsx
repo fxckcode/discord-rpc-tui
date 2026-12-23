@@ -11,7 +11,7 @@ import { galleryMessages } from '../messages';
 const { detail } = galleryMessages;
 
 export function PresenceDetail({ presence }: { presence: Presence }) {
-  const { name, description, art, activity } = presence;
+  const { name, description, art, activity, credit } = presence;
   const prompt = toPrompt(activity);
   const command = toShellCommand(activity);
 
@@ -24,6 +24,11 @@ export function PresenceDetail({ presence }: { presence: Presence }) {
             <Link href="/presences">{detail.back}</Link>
             <h1 className="heading heading--medium">{name}</h1>
             <p className="lead">{description}</p>
+            {credit && (
+              <p className="detail__credit">
+                {detail.image} <a href={credit.url}>{credit.author}</a>, {credit.license}
+              </p>
+            )}
           </div>
         </div>
         <div className="detail__use">

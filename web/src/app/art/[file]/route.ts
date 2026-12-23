@@ -6,7 +6,7 @@ export const dynamic = 'force-static';
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return presences.map(({ id }) => ({ file: `${id}.png` }));
+  return presences.filter(({ art }) => !art.image).map(({ id }) => ({ file: `${id}.png` }));
 }
 
 /** Discord needs a PNG, so each presence's artwork is rendered at build time. */

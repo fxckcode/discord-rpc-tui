@@ -8,6 +8,7 @@ export const galleryMessages = {
   add: { title: 'Yours goes here', body: 'One entry in one file. Your agent can send the pull request.', action: 'How to add one' },
   detail: {
     back: 'All presences',
+    image: 'Image:',
     preview: 'How it looks on a Discord profile',
     agent: 'Ask your agent',
     agentBody: 'Paste this into any agent connected to RPCraft.',
