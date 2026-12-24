@@ -582,149 +582,103 @@
   color: var(--text-faint);
 }
 
-/* Gallery shelf */
-.shelf {
-  --spine: 72px;
-  --spine-open: 420px;
-  --shelf-height: 440px;
-  display: flex;
-  gap: 8px;
-  padding-bottom: 14px;
-  overflow-x: auto;
-  overscroll-behavior-x: contain;
-  scrollbar-width: thin;
-  scrollbar-color: #3a3860 transparent;
-  scroll-behavior: smooth;
+/* Gallery cards */
+.presence-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.spine {
+.presence-grid__card {
   position: relative;
-  flex: none;
-  width: var(--spine);
-  height: var(--shelf-height);
-  border-radius: 18px;
-  background: var(--art);
-  color: var(--ink);
-  overflow: hidden;
-  transition: width 0.6s cubic-bezier(0.2, 0.9, 0.2, 1);
-}
-.spine:hover {
-  width: calc(var(--spine) + 16px);
-}
-.spine:focus-visible {
-  outline-color: #fff;
-  outline-offset: -5px;
-}
-.spine .art {
-  position: absolute;
-  left: 50%;
-  top: 48px;
-  width: 44px;
-  transform: translate(-50%, -50%);
-  transition:
-    width 0.6s cubic-bezier(0.2, 0.9, 0.2, 1),
-    top 0.6s cubic-bezier(0.2, 0.9, 0.2, 1);
-}
-.spine > span {
-  position: absolute;
-  left: 50%;
-  bottom: 22px;
-  font-family: var(--display);
-  font-size: 19px;
-  font-weight: 500;
-  line-height: 1.2;
-  white-space: nowrap;
-  writing-mode: vertical-rl;
-  transform: translateX(-50%) rotate(180deg);
-  transition: opacity 0.3s;
-}
-.spine[aria-pressed='true'] {
-  width: var(--spine-open);
-}
-.spine[aria-pressed='true'] .art {
-  top: 50%;
-  width: 81%;
-}
-.spine[aria-pressed='true'] .art path {
-  animation: slide-in 0.7s cubic-bezier(0.2, 1.1, 0.3, 1);
-}
-.spine[aria-pressed='true'] .art path:nth-child(2) {
-  animation-direction: normal;
-  animation-delay: 0.05s;
-}
-.spine[aria-pressed='true'] > span {
-  opacity: 0;
-}
-.shelf__yours {
-  flex: none;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  width: 230px;
-  height: var(--shelf-height);
-  padding: 22px;
-  border: 1.5px dashed #6d6a99;
-  border-radius: 18px;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface-raised);
 }
-.shelf__yours .icon {
-  width: 40px;
-  height: 40px;
-  color: var(--signal);
+.presence-grid__card .profile__activity {
+  padding: 16px;
 }
-.shelf__yours h3 {
-  margin-top: auto;
-  font-size: 22px;
-}
-.shelf__yours p {
-  margin: 0 0 12px;
-  font-size: 16px;
-  line-height: 1.4;
-  color: var(--text-faint);
-}
-.gallery__footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px 48px;
-  margin-top: -16px;
-}
-.gallery__footer > :first-child {
-  flex: 1 1 320px;
-  min-height: 108px;
-}
-.gallery__current {
-  font-size: 18px;
-  line-height: 1.45;
-  animation: focus-in 0.45s both;
-}
-.gallery__current h3 {
-  margin-bottom: 8px;
-  font-size: 34px;
-}
-.gallery__current h3 a {
+.presence-grid__card strong a {
   color: inherit;
   text-decoration: none;
 }
-.gallery__current p {
-  margin: 0;
+.presence-grid__card strong a:hover {
+  text-decoration: underline;
 }
-.gallery__current p + p {
-  color: var(--text-faint);
-}
-.gallery__controls {
+.presence-grid__actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 8px;
+  padding: 0 16px 16px;
 }
-.gallery__controls > span {
-  min-width: 64px;
-  text-align: center;
-  font-variant-numeric: tabular-nums;
-  color: var(--text-faint);
+.presence-grid__actions .btn {
+  flex: 1;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 14px;
 }
-.gallery__controls .round-btn + .btn {
-  margin-left: 16px;
+/* With a pointer, the actions wait in the corner until the card is in use. */
+@media (hover: hover) and (min-width: 641px) {
+  .presence-grid__actions {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    padding: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  .presence-grid__actions .btn {
+    flex: none;
+    min-height: 32px;
+    border: 1px solid var(--line);
+    font-size: 13px;
+  }
+  .presence-grid__actions .btn--quiet {
+    background: var(--surface-deep);
+  }
+  .presence-grid__card:hover .presence-grid__actions,
+  .presence-grid__card:focus-within .presence-grid__actions {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+.presence-grid__more {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: -16px;
+}
+@media (max-width: 1000px) {
+  .presence-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .presence-grid__card:nth-child(n + 9) {
+    display: none;
+  }
+}
+@media (max-width: 640px) {
+  .presence-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .presence-grid__card:nth-child(n + 7) {
+    display: none;
+  }
+}
+@media (max-width: 400px) {
+  .presence-grid__card .profile__image {
+    width: 64px;
+    height: 64px;
+  }
+  .presence-grid__card .profile__line {
+    white-space: normal;
+  }
 }
 
 /* Contribute */
@@ -1227,15 +1181,6 @@
   }
 }
 @media (max-width: 820px) {
-  .shelf {
-    --spine: 56px;
-    --spine-open: 230px;
-    --shelf-height: 340px;
-  }
-  .spine .art {
-    top: 40px;
-    width: 36px;
-  }
   .day__times {
     gap: 6px;
   }
