@@ -132,7 +132,7 @@ describe.runIf(process.platform === "linux")("source installer", () => {
     const nvmDir = join(userHome, ".nvm");
     for (const version of [
       "v20.19.0",
-      "v22.1.0",
+      "v22.12.0",
       "v24.1.0",
       "v24.2.1",
       "v24.2.10",
@@ -152,17 +152,21 @@ describe.runIf(process.platform === "linux")("source installer", () => {
     ).toBe("v24.2.10\n");
   });
 
-  it("uses working PATH Node when NPM_CONFIG_PREFIX makes nvm initialization fail", () => {
+  it.each([
+    ["NPM_CONFIG_PREFIX makes nvm initialization fail", 'if [ -n "${NPM_CONFIG_PREFIX:-}" ]; then return 11; fi'],
+    ["nvm selects an unsupported default", 'nvm() { export PATH="$NVM_DIR/versions/node/v22.11.0/bin:$PATH"; }'],
+  ])("uses working PATH Node when %s", (_, init) => {
     const { userHome, mockBin, installDir } = installFixture();
     rmSync(join(mockBin, "node"));
     const nvmDir = join(userHome, ".nvm");
     const currentBin = join(userHome, "current-node/bin");
-    mkdirSync(nvmDir, { recursive: true });
+    const unsupportedBin = join(nvmDir, "versions/node/v22.11.0/bin");
+    mkdirSync(unsupportedBin, { recursive: true });
+    writeFileSync(join(unsupportedBin, "node"), "#!/bin/bash\nexit 1\n", {
+      mode: 0o755,
+    });
     mkdirSync(currentBin, { recursive: true });
-    writeFileSync(
-      join(nvmDir, "nvm.sh"),
-      'if [ -n "${NPM_CONFIG_PREFIX:-}" ]; then return 11; fi\n',
-    );
+    writeFileSync(join(nvmDir, "nvm.sh"), init);
     writeFileSync(join(currentBin, "node"), "#!/bin/bash\necho path-node\n", {
       mode: 0o755,
     });
@@ -182,16 +186,16 @@ describe.runIf(process.platform === "linux")("source installer", () => {
     const { userHome, mockBin, installDir } = installFixture();
     rmSync(join(mockBin, "node"));
     const nvmDir = join(userHome, ".nvm");
-    for (const version of ["v22.1.0", "v24.2.0"]) {
+    for (const version of ["v22.12.0", "v24.2.0"]) {
       const bin = join(nvmDir, "versions/node", version, "bin");
       mkdirSync(bin, { recursive: true });
       writeFileSync(join(bin, "node"), `#!/bin/bash\necho ${version}\n`, { mode: 0o755 });
     }
-    const defaultBin = join(nvmDir, "versions/node/v22.1.0/bin");
+    const defaultBin = join(nvmDir, "versions/node/v22.12.0/bin");
     writeFileSync(join(nvmDir, "nvm.sh"), `nvm() { export PATH="${defaultBin}:$PATH"; return 0; }\n`);
     expect(execFileSync(join(installDir, "bin/rpc-tui"), ["--help"], {
       env: { HOME: userHome, PATH: "/usr/bin:/bin" }, encoding: "utf8",
-    })).toBe("v22.1.0\n");
+    })).toBe("v22.12.0\n");
   });
 
   it("starts the installed CLI from the unit, under a home directory of its own", () => {
