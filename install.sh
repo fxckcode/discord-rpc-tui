@@ -39,9 +39,12 @@ confirm() {
 }
 
 NODE_BIN="$(command -v node || true)"
-[ -n "$NODE_BIN" ] || fail "Node.js 22 or newer is required. Install it and run this again."
-"$NODE_BIN" -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 22 ? 0 : 1)' \
-  || fail "Node.js 22 or newer is required. Found $("$NODE_BIN" --version)."
+[ -n "$NODE_BIN" ] || fail "Node.js 22.12.0 or newer is required. Install it and run this again."
+supported_node() {
+  "$1" -e 'const [major, minor] = process.versions.node.split(".").map(Number); process.exit(major > 22 || (major === 22 && minor >= 12) ? 0 : 1)' >/dev/null
+}
+supported_node "$NODE_BIN" \
+  || fail "Node.js 22.12.0 or newer is required. Found $("$NODE_BIN" --version)."
 command -v pnpm &>/dev/null || fail "pnpm is required. See https://pnpm.io/installation"
 
 # Build
@@ -62,9 +65,10 @@ echo "Installing production dependencies..."
 
 # Create wrapper (points to INSTALL_DIR — survives deleting the clone)
 printf '#!/usr/bin/env bash\nset -euo pipefail\nINSTALL_DIR=%q\nINSTALL_NODE=%q\n' "$INSTALL_DIR" "$NODE_BIN" > "$BIN_DIR/rpc-tui"
+declare -f supported_node >> "$BIN_DIR/rpc-tui"
 cat >> "$BIN_DIR/rpc-tui" << 'WRAPPER'
 cd "$INSTALL_DIR"
-if [ -x "$INSTALL_NODE" ]; then
+if [ -x "$INSTALL_NODE" ] && supported_node "$INSTALL_NODE"; then
   exec "$INSTALL_NODE" dist/index.js "$@"
 fi
 # Version-manager initialization is optional, not a prerequisite for PATH nodes.
@@ -73,7 +77,7 @@ runtime_node=""
 if [ -s "$NVM_DIR/nvm.sh" ]; then
   source "$NVM_DIR/nvm.sh" >/dev/null 2>&1 || true
   if declare -F nvm >/dev/null; then
-    if nvm use --silent default >/dev/null 2>&1 && node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 22 ? 0 : 1)' >/dev/null 2>&1; then
+    if nvm use --silent default >/dev/null 2>&1 && supported_node node >/dev/null 2>&1; then
       runtime_node="$(command -v node)"
     fi
   fi
@@ -87,7 +91,8 @@ for candidate in "$NVM_DIR"/versions/node/v*/bin/node; do
   version="${version##*/}"
   if [[ "$version" =~ ^v([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
     major="${BASH_REMATCH[1]}" minor="${BASH_REMATCH[2]}" patch="${BASH_REMATCH[3]}"
-    if (( major >= 22 && (major > best_major || (major == best_major && minor > best_minor) || (major == best_major && minor == best_minor && patch > best_patch)) )); then
+    (( major > 22 || (major == 22 && minor >= 12) )) || continue
+    if (( major > best_major || (major == best_major && minor > best_minor) || (major == best_major && minor == best_minor && patch > best_patch) )); then
       runtime_node="$candidate"
       best_major="$major" best_minor="$minor" best_patch="$patch"
     fi
@@ -97,8 +102,8 @@ fi
 if [ -z "$runtime_node" ]; then
   runtime_node="$(command -v node || true)"
 fi
-if [ -z "$runtime_node" ]; then
-  echo 'RPCraft requires Node.js 22+. Install Node and rerun install.sh.' >&2
+if [ -z "$runtime_node" ] || ! supported_node "$runtime_node"; then
+  echo 'RPCraft requires Node.js 22.12.0+. Install Node and rerun install.sh.' >&2
   exit 127
 fi
 exec "$runtime_node" dist/index.js "$@"

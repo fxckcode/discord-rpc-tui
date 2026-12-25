@@ -4,7 +4,7 @@ Thanks for helping. A presence, a bug fix and a line of docs all count. Changes 
 
 ## Set up
 
-You need Node.js 22 or newer and [pnpm](https://pnpm.io/installation).
+You need Node.js 22.12.0 or newer and [pnpm](https://pnpm.io/installation).
 
 ```bash
 git clone https://github.com/fxckcode/discord-rpc-tui.git
@@ -74,9 +74,10 @@ New here? Look for [good first issues](https://github.com/fxckcode/discord-rpc-t
 
 ## Release (maintainers)
 
-1. Change `version` in `package.json` and merge it.
-2. Tag that commit `vX.Y.Z` and push the tag.
+1. Confirm you can publish under the npm scope `@rpcraft`. In [GitHub Environments](https://github.com/fxckcode/discord-rpc-tui/settings/environments), configure the `npm` environment with an `NPM_TOKEN` secret. Use a granular npm token with write access to the scope for the first publish and bypass 2FA enabled for unattended publishing. Restrict it to `@rpcraft/cli` for subsequent releases.
+2. Choose an unused version (check both npm and Git tags). Update `package.json`, `server.json` and its npm package entry together, then merge after CI passes.
+3. Only when ready to publish, tag that commit `vX.Y.Z` and push the matching tag. Do not reuse an existing release tag.
 
-The release workflow tests, packs and smoke-tests the package, publishes it to npm and creates the GitHub release. It needs an `NPM_TOKEN` secret in the `npm` environment, with permission to publish `@rpcraft/cli`.
+The release workflow checks the tag, builds and tests the CLI, then installs the tarball with strict engine checks on Node.js 22.12.0. It publishes to npm with provenance and attaches a tarball to the GitHub release. Verify with `npm view @rpcraft/cli@X.Y.Z version`.
 
 By taking part, you agree to the [code of conduct](CODE_OF_CONDUCT.md).

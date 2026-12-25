@@ -33,7 +33,7 @@ export function DocsContent() {
         <p className="lead">Install RPCraft, connect your agent and see your presence change in Discord.</p>
 
         <DocSection id="quick-start" title="Quick start">
-          <p>You need Node.js 22 or newer, pnpm, git and the Discord desktop app open. Discord in a browser does not work.</p>
+          <p>You need Node.js 22.12.0 or newer, pnpm, git and the Discord desktop app open. Discord in a browser does not work.</p>
           <h3>1. Install</h3>
           <CodeBlock>{`git clone ${siteConfig.repository}.git
 cd discord-rpc-tui

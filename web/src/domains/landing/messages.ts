@@ -54,7 +54,7 @@ Never include client names, secrets or private file paths.`
       command: `git clone https://github.com/fxckcode/discord-rpc-tui.git
 cd discord-rpc-tui
 bash install.sh`,
-      needs: 'You need Node.js 22, pnpm and the Discord desktop app. Then',
+      needs: 'You need Node.js 22.12.0, pnpm and the Discord desktop app. Then',
       clientId: 'add your Client ID',
       copy: 'Copy'
     },

@@ -8,7 +8,7 @@ Change your Discord presence from the coding agent you already use: Claude Code,
 
 ## Quick start
 
-You need Node.js 22 or newer, [pnpm](https://pnpm.io/installation), git and the Discord desktop app open. Discord in a browser does not work.
+You need Node.js 22.12.0 or newer, [pnpm](https://pnpm.io/installation), git and the Discord desktop app open. Discord in a browser does not work.
 
 ### 1. Install
 

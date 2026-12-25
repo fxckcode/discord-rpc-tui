@@ -64,7 +64,7 @@ try {
   check(names.includes('dist/index.js'), `tarball ${filename} includes the build`);
   check(!names.some((path) => path.startsWith('src/') || path.startsWith('web/')), 'tarball leaves out the sources');
 
-  execFileSync('npm', ['install', '--omit=dev', '--no-audit', '--no-fund', join(work, filename)], {
+  execFileSync('npm', ['install', '--engine-strict', '--omit=dev', '--no-audit', '--no-fund', join(work, filename)], {
     cwd: project,
     stdio: 'inherit',
     shell,
