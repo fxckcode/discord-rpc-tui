@@ -152,21 +152,21 @@ describe.runIf(process.platform === "linux")("source installer", () => {
     ).toBe("v24.2.10\n");
   });
 
-  it("uses working PATH Node when NPM_CONFIG_PREFIX makes nvm initialization fail", () => {
+  it.each([
+    ["NPM_CONFIG_PREFIX makes nvm initialization fail", 'if [ -n "${NPM_CONFIG_PREFIX:-}" ]; then return 11; fi'],
+    ["nvm selects an unsupported default", 'nvm() { export PATH="$NVM_DIR/versions/node/v22.11.0/bin:$PATH"; }'],
+  ])("uses working PATH Node when %s", (_, init) => {
     const { userHome, mockBin, installDir } = installFixture();
     rmSync(join(mockBin, "node"));
     const nvmDir = join(userHome, ".nvm");
     const currentBin = join(userHome, "current-node/bin");
     const unsupportedBin = join(nvmDir, "versions/node/v22.11.0/bin");
     mkdirSync(unsupportedBin, { recursive: true });
-    writeFileSync(join(unsupportedBin, "node"), "#!/bin/bash\necho unsupported\n", {
+    writeFileSync(join(unsupportedBin, "node"), "#!/bin/bash\nexit 1\n", {
       mode: 0o755,
     });
     mkdirSync(currentBin, { recursive: true });
-    writeFileSync(
-      join(nvmDir, "nvm.sh"),
-      'if [ -n "${NPM_CONFIG_PREFIX:-}" ]; then return 11; fi\n',
-    );
+    writeFileSync(join(nvmDir, "nvm.sh"), init);
     writeFileSync(join(currentBin, "node"), "#!/bin/bash\necho path-node\n", {
       mode: 0o755,
     });

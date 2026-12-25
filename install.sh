@@ -72,6 +72,7 @@ if [ -x "$INSTALL_NODE" ] && supported_node "$INSTALL_NODE"; then
   exec "$INSTALL_NODE" dist/index.js "$@"
 fi
 # Version-manager initialization is optional, not a prerequisite for PATH nodes.
+path_node="$(command -v node || true)"
 export NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
 runtime_node=""
 if [ -s "$NVM_DIR/nvm.sh" ]; then
@@ -100,7 +101,7 @@ for candidate in "$NVM_DIR"/versions/node/v*/bin/node; do
 done
 fi
 if [ -z "$runtime_node" ]; then
-  runtime_node="$(command -v node || true)"
+  runtime_node="$path_node"
 fi
 if [ -z "$runtime_node" ] || ! supported_node "$runtime_node"; then
   echo 'RPCraft requires Node.js 22.12.0+. Install Node and rerun install.sh.' >&2
